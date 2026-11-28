@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b5d8c">
+<title>Die vier Fälle – Piraten-Lernapp</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🏴‍☠️%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: fröhlich, abenteuerlich, klar lesbar für Viertklässler:innen
+IDEA: eine Seekarte – jede Übung ist eine Insel, die Aufgaben liegen auf Pergament
+PICTURE: tiefblaues Meer mit Wellen, Pergamentkarten, Fall-Farben aus dem Heft (grün, orange, lila, hellblau)
+COLOUR and TYPE: Meerblau, Pergament, Goldmünzen-Gelb; Andika (Lesefibel-Schrift) + Baloo 2 für Überschriften
+LAYOUT: Kopfleiste mit Avatar & Münzen, darunter Inselkarte bzw. Aufgabe; auf dem Tablet zweispaltig, auf dem Handy gestapelt
+*/
+:root{color-scheme:light;--sea:#0b5d8c;--sea2:#073b5c;--parch:#fff8e6;--parch2:#f6e7c1;--ink:#2b2118;--gold:#ffc83d;--gold2:#e9a400;
+--N:#1e9e57;--G:#ec7f00;--D:#8b3fc9;--A:#1f95e0;--Nl:#d7f5e3;--Gl:#ffe8c8;--Dl:#eedffb;--Al:#d9efff;--ok:#1e9e57;--bad:#e03131}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+html{background:#073b5c}
+body{font:19px/1.55 "Andika","Comic Sans MS",system-ui,sans-serif;color:var(--ink);overflow-x:clip;
+background:radial-gradient(ellipse at 20% 0%,#1683b8 0%,transparent 55%),radial-gradient(ellipse at 90% 100%,#0e4f78 0%,transparent 60%),linear-gradient(180deg,var(--sea),var(--sea2));background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.12;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='40'%3E%3Cpath d='M0 20 Q15 8 30 20 T60 20 T90 20 T120 20' fill='none' stroke='white' stroke-width='3'/%3E%3C/svg%3E");background-size:120px 40px}
+h1,h2,h3,.title{font-family:"Baloo 2","Andika",system-ui,sans-serif;line-height:1.1;margin:.2em 0 .4em}
+h1{font-size:clamp(30px,5vw,46px)}h2{font-size:clamp(24px,3.6vw,34px)}h3{font-size:22px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+#app{position:relative;max-width:1120px;margin:0 auto;padding:12px max(3vw,12px) 90px}
+.hidden{display:none!important}
+
+/* Kopfleiste */
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(255,255,255,.12);backdrop-filter:blur(6px);border-radius:22px;padding:8px 12px;color:#fff;margin-bottom:16px}
+.top .who{display:flex;align-items:center;gap:10px;flex:1 1 200px;font-weight:700;font-size:20px;background:none;border:0;text-align:left;padding:2px}
+.top .who small{display:block;font-weight:400;font-size:15px;opacity:.9}
+.pill{display:inline-flex;align-items:center;gap:6px;background:rgba(0,0,0,.25);border-radius:999px;padding:6px 14px;font-weight:700;white-space:nowrap}
+.iconbtn{background:rgba(255,255,255,.18);border:0;border-radius:14px;min-width:48px;height:48px;font-size:22px;color:#fff;padding:0 12px;white-space:nowrap}
+.iconbtn:hover{background:rgba(255,255,255,.3)}
+.coinpop{animation:pop .5s}
+@keyframes pop{50%{transform:scale(1.35)}}
+
+/* Karten / Pergament */
+.card{background:var(--parch);border-radius:24px;padding:clamp(16px,3vw,28px);box-shadow:0 10px 0 rgba(0,0,0,.18),0 20px 40px rgba(0,0,0,.25);position:relative}
+.card.paper{background:linear-gradient(180deg,var(--parch),#fdf1d2);border:3px solid var(--parch2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:10px 22px;border-radius:16px;border:0;background:#fff;color:var(--ink);font-weight:700;font-size:19px;box-shadow:0 5px 0 rgba(0,0,0,.2);transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.btn.primary{background:var(--gold);box-shadow:0 5px 0 var(--gold2)}
+.btn.blue{background:var(--sea);color:#fff;box-shadow:0 5px 0 var(--sea2)}
+.btn.ghost{background:transparent;box-shadow:none;border:2px solid currentColor}
+.btn.small{min-height:44px;padding:6px 14px;font-size:17px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.spread{justify-content:space-between}
+.center{text-align:center}
+.muted{opacity:.75;font-size:16px}
+.speak{border:0;background:#fff3c4;border-radius:12px;min-width:44px;height:44px;font-size:22px;box-shadow:0 3px 0 #e9cf72;flex:none}
+.speak.on{background:var(--gold);animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+
+/* Profile */
+.profiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;margin:20px 0}
+.prof{background:var(--parch);border:0;border-radius:22px;padding:16px 10px;display:grid;justify-items:center;gap:8px;font-weight:700;font-size:20px;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.prof:hover{transform:translateY(-3px)}
+.prof.new{background:rgba(255,255,255,.15);color:#fff;border:3px dashed rgba(255,255,255,.6);box-shadow:none}
+.avatar{width:var(--s);height:var(--s);border-radius:50%;display:inline-grid;place-items:center;position:relative;font-size:calc(var(--s)*.58);border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.25);flex:none;line-height:1}
+.avatar .acc{position:absolute;top:-16%;right:-14%;font-size:calc(var(--s)*.42);transform:rotate(14deg)}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pick button{width:58px;height:58px;border-radius:16px;border:3px solid transparent;background:#fff;font-size:30px;box-shadow:0 3px 0 rgba(0,0,0,.12)}
+.pick button.sel{border-color:var(--sea);transform:scale(1.08)}
+.pick.colors button{border-radius:50%}
+input[type=text],input[type=url],input[type=number],select{font:inherit;font-size:20px;padding:10px 14px;border-radius:14px;border:3px solid #d8c590;background:#fff;width:100%;min-height:52px}
+
+/* Karte mit Inseln */
+.hero{color:#fff;display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:6px 0 18px}
+.hero h1{margin:0}
+.rankbar{height:16px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-top:6px;max-width:420px}
+.rankbar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#ffe58a);border-radius:99px}
+.sectionlabel{color:#fff;font-family:"Baloo 2",sans-serif;font-size:22px;margin:22px 4px 10px}
+.islands{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:16px}
+.island{position:relative;text-align:left;border:0;border-radius:26px;padding:16px 16px 14px;background:var(--parch);box-shadow:0 7px 0 rgba(0,0,0,.2);display:grid;grid-template-columns:64px 1fr;gap:4px 12px;align-items:center;transition:transform .12s}
+.island:hover{transform:translateY(-4px) rotate(-.4deg)}
+.island .ico{grid-row:span 2;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:34px;background:radial-gradient(circle at 40% 35%,#ffe9a8,#f2c35b);box-shadow:inset 0 -5px 0 rgba(0,0,0,.12)}
+.island b{font-family:"Baloo 2",sans-serif;font-size:21px;line-height:1.1}
+.island span.d{font-size:15px;opacity:.8;line-height:1.3}
+.island .num{position:absolute;top:-8px;left:-6px;background:var(--sea2);color:#fff;border-radius:50%;width:30px;height:30px;display:grid;place-items:center;font-size:15px;font-weight:700;border:2px solid #fff}
+.island .stars{position:absolute;top:8px;right:12px;font-size:16px;letter-spacing:1px}
+.island.done{background:linear-gradient(160deg,#fffbe9,#e9f9ec)}
+.island .casebar{position:absolute;left:18px;right:18px;bottom:0;height:6px;border-radius:6px 6px 0 0}
+
+/* Übungs-Layout */
+.ex-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:#fff;margin-bottom:12px}
+.ex-head h2{margin:0;flex:1 1 240px}
+.progress{height:14px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;flex:1 1 100%}
+.progress i{display:block;height:100%;background:var(--gold);transition:width .4s}
+.instr{display:flex;gap:10px;align-items:flex-start;background:#fff;border-radius:16px;padding:10px 14px;margin-bottom:14px;font-size:18px}
+.split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:700px){.split{grid-template-columns:minmax(0,1fr)}}
+.curq{display:none}
+@media(max-width:700px){.curq{display:flex;gap:10px;align-items:center;position:sticky;top:6px;z-index:6;background:#fff;border:4px solid var(--gold);border-radius:16px;padding:8px 12px;margin-bottom:12px;font-size:18px;box-shadow:0 6px 16px rgba(0,0,0,.3)}}
+
+/* Text & Wörter */
+.story{font-size:21px;line-height:2.05}
+.story .intro{text-decoration:underline;text-underline-offset:5px;display:block;margin-bottom:6px}
+.w{border-radius:8px;padding:2px 1px;cursor:pointer;transition:background .15s}
+.w:hover{background:#ffe9a6}
+.w.shake,.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.w.hint{background:#fff0a8;animation:blink 1s infinite}
+@keyframes blink{50%{background:#ffd43b}}
+.u-N{text-decoration:underline 5px var(--N);text-underline-offset:6px}
+.u-G{text-decoration:underline 5px var(--G);text-underline-offset:6px}
+.u-D{text-decoration:underline 5px var(--D);text-underline-offset:6px}
+.u-A{text-decoration:underline 5px var(--A);text-underline-offset:6px}
+.bg-N{background:var(--Nl)}.bg-G{background:var(--Gl)}.bg-D{background:var(--Dl)}.bg-A{background:var(--Al)}
+.mark{font-weight:700;background:#fff0a8;border-radius:8px;padding:1px 6px}
+.qlist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.qlist li{background:#fff;border-radius:14px;padding:10px 12px;border:3px solid transparent;font-size:18px}
+.qlist li.cur{border-color:var(--gold);box-shadow:0 0 0 4px rgba(255,200,61,.35)}
+.qlist li.solved{opacity:.85}
+.qlist .ans{display:block;min-height:28px;border-bottom:2px dashed #c9b37a;margin-top:4px;font-weight:700}
+.qlist b{font-weight:700}
+
+/* Antwort-Buttons */
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin-top:14px}
+.opt{min-height:62px;border-radius:18px;border:3px solid #e5d3a1;background:#fff;font-weight:700;font-size:20px;padding:8px 12px;box-shadow:0 5px 0 rgba(0,0,0,.12)}
+.opt:hover{border-color:var(--sea)}
+.opt.right{background:#d3f9d8;border-color:var(--ok)}
+.opt.wrong{background:#ffe3e3;border-color:var(--bad);animation:shake .4s}
+.opt.case{color:#fff;border:0}
+.bigsent{font-size:clamp(22px,3.2vw,30px);line-height:1.6;text-align:center;padding:12px 4px}
+
+/* Fall-Kompass */
+.kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
+.kcard{border:0;border-radius:24px;padding:18px;text-align:left;background:#fff;box-shadow:0 7px 0 rgba(0,0,0,.18);min-height:190px;position:relative;overflow:hidden}
+.kcard .big{font-family:"Baloo 2",sans-serif;font-size:30px;line-height:1.05;color:#fff;display:block}
+.kcard.closed{display:grid;place-items:center;text-align:center;color:#fff}
+.kcard.closed .big{font-size:40px}
+.kcard .q{font-size:24px;font-weight:700;margin:8px 0}
+.arttab{width:100%;border-collapse:separate;border-spacing:4px;font-size:18px;text-align:center}
+.arttab th,.arttab td{padding:8px 4px;border-radius:10px}
+.arttab td{background:#fff;font-weight:700}
+.arttab th[scope=row]{color:#fff;text-align:left;padding-left:10px}
+
+/* Memory */
+.mem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.mcard{aspect-ratio:1/1;max-height:150px;border:0;border-radius:18px;background:var(--sea2) radial-gradient(circle,#2a83b8,var(--sea2));color:#fff;font-size:34px;display:grid;place-items:center;padding:6px;box-shadow:0 5px 0 rgba(0,0,0,.25);transition:transform .25s}
+.mcard.open{background:#fff;color:var(--ink);font-size:clamp(13px,2vw,18px);font-weight:700;line-height:1.2}
+.mcard.done{color:#fff;font-size:clamp(13px,2vw,18px);font-weight:700;line-height:1.2}
+@media(max-width:520px){.mem{gap:6px}.mcard.open,.mcard.done{font-size:12px}}
+
+/* Tabelle */
+.ttab{display:grid;gap:10px}
+.trow{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center;background:#fff;border-radius:16px;padding:10px 12px;border-left:10px solid}
+@media(max-width:600px){.trow{grid-template-columns:1fr}}
+.trow .lab{font-weight:700;font-size:16px}
+.trow .s{font-size:21px;line-height:2.2}
+.slot{display:inline-block;min-width:66px;min-height:44px;padding:2px 10px;border-radius:12px;border:3px dashed #bfa865;background:#fffbea;font-weight:700;font-size:21px;vertical-align:middle;margin:0 2px}
+.slot.end{min-width:48px}
+.slot.active{border-style:solid;border-color:var(--sea);background:#e7f5ff}
+.slot.right{border:3px solid var(--ok);background:#d3f9d8}
+.slot.wrong{border:3px solid var(--bad);background:#ffe3e3}
+.palette{position:sticky;bottom:10px;z-index:5;background:var(--sea2);border-radius:20px;padding:10px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.palette button{min-width:64px;min-height:52px;border-radius:14px;border:0;background:#fff;font-weight:700;font-size:21px;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+
+/* Farbmarker */
+.pens{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+@media(max-width:600px){.pens{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pen{border:4px solid transparent;border-radius:18px;padding:8px;color:#fff;font-weight:700;font-size:16px;line-height:1.2;min-height:64px;box-shadow:0 5px 0 rgba(0,0,0,.2)}
+.pen.sel{border-color:#fff;outline:4px solid var(--ink);transform:translateY(-3px)}
+.chunk{border:0;font:inherit;font-weight:700;background:#fff;border-radius:10px;padding:2px 8px;border-bottom:5px solid #ccc;margin:0 2px;line-height:1.6}
+.chunk.N{border-bottom-color:var(--N)}.chunk.G{border-bottom-color:var(--G)}.chunk.D{border-bottom-color:var(--D)}.chunk.A{border-bottom-color:var(--A)}
+.chunk.x{outline:3px solid var(--bad)}
+.chunk.ok{outline:3px solid var(--ok)}
+
+/* Schatztruhen */
+.chests{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+@media(max-width:600px){.chests{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.chest{border:0;border-radius:20px;color:#fff;padding:10px 6px;min-height:118px;display:grid;justify-items:center;align-content:center;gap:2px;font-weight:700;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.chest .e{font-size:38px;line-height:1}
+.chest small{font-size:15px;font-weight:400}
+.chest .cnt{background:rgba(0,0,0,.25);border-radius:99px;padding:0 10px;font-size:15px}
+.chest.glow{animation:pop .4s}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
+.scard{border:3px solid #e5d3a1;background:#fff;border-radius:16px;padding:10px 12px;text-align:left;font-size:18px;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.scard.sel{border-color:var(--sea);background:#e7f5ff;transform:scale(1.03)}
+
+/* Funk */
+.radio{background:#16324a;color:#bfe8ff;border-radius:20px;padding:18px;text-align:center;font-size:22px}
+.radio .wave{font-size:34px;letter-spacing:4px}
+.radio .mark{color:var(--ink)}
+.gapword{font-size:clamp(26px,4vw,36px);font-weight:700;background:#fff;color:var(--ink);display:inline-block;border-radius:14px;padding:4px 16px;margin-top:10px}
+
+/* Blitz */
+.timer{height:22px;background:#ffe3e3;border-radius:99px;overflow:hidden}
+.timer i{display:block;height:100%;background:linear-gradient(90deg,#ff6b6b,#ffa94d);transition:width .25s linear}
+.blitzscore{font-family:"Baloo 2",sans-serif;font-size:46px;line-height:1}
+
+/* Feedback */
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,140%);background:#fff;border-radius:20px;padding:12px 20px;font-size:20px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.35);z-index:50;transition:transform .3s;width:max-content;max-width:min(92vw,620px);display:flex;gap:10px;align-items:center}
+.toast.show{transform:translate(-50%,0)}
+.toast.ok{border-left:10px solid var(--ok)}
+.toast.bad{border-left:10px solid var(--bad)}
+.merke{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:12px 16px;font-weight:700;margin-top:14px}
+.explain{background:#fff;border-radius:16px;padding:12px 16px;margin-top:12px;font-size:19px}
+
+/* Ergebnis & Abzeichen */
+.result{text-align:center}
+.result .stars{font-size:64px;letter-spacing:6px}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:14px}
+.center-badges{display:flex;flex-wrap:wrap;justify-content:center}.center-badges .badge{width:170px}
+.badge{background:#fff;border-radius:22px;padding:14px 10px;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.15)}
+.badge .medal{width:84px;height:84px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;font-size:42px;background:radial-gradient(circle at 35% 30%,#fff6c9,#ffc83d 55%,#d99400);border:5px solid #ffe28a;box-shadow:0 4px 0 #b77c00}
+.badge.locked{opacity:.55}
+.badge.locked .medal{background:#d9d9d9;border-color:#eee;box-shadow:0 4px 0 #aaa;filter:grayscale(1)}
+.badge b{display:block;font-family:"Baloo 2",sans-serif;font-size:19px;line-height:1.1}
+.badge small{font-size:14px;opacity:.8;line-height:1.25;display:block;margin-top:4px}
+.modal{position:fixed;inset:0;background:rgba(5,30,50,.7);display:grid;place-items:center;z-index:60;padding:16px}
+.modal .card{max-width:520px;width:100%;text-align:center;animation:pop .5s}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:70}
+
+/* Lehrkraft */
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.qrbox{background:#fff;border-radius:16px;padding:12px;display:grid;justify-items:center;gap:8px}
+.qrbox img{width:min(100%,260px);image-rendering:pixelated}
+table.list{width:100%;border-collapse:collapse;font-size:17px}
+table.list td,table.list th{padding:6px;border-bottom:1px solid #e5d3a1;text-align:left}
+
+#printArea{display:none}
+@media print{
+  body{background:#fff}body::before{display:none}
+  #app,.toast,#confetti,.modal{display:none!important}
+  #printArea{display:block}
+  .psheet{display:grid;grid-template-columns:1fr 1fr;gap:6mm}
+  .pcard{border:2px dashed #999;border-radius:6mm;padding:5mm;text-align:center;break-inside:avoid;font-family:"Andika",sans-serif}
+  .pcard img{width:45mm;height:45mm;image-rendering:pixelated}
+  .pcard h3{margin:0 0 2mm;font-size:16pt}
+  .pcard p{margin:1mm 0;font-size:11pt}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"></main>
+<div id="toast" class="toast" role="status"></div>
+<canvas id="confetti"></canvas>
+<div id="printArea"></div>
+<script>
+/* qrcode-generator 1.4.4 – (c) Kazuhiko Arase – MIT-Lizenz – https://github.com/kazuhikoarase/qrcode-generator */
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});
+</script>
+<script>
+/* ===================== INHALTE ===================== */
+/* Markierung im Text: [N:...] Nominativ, [G:...] Genitiv, [D:...] Dativ, [A:...] Akkusativ, [X:...] fett/zu bestimmen */
+
+const CASES = {
+  N: { key:'N', nr:1, name:'Nominativ', q:'Wer oder was?', qw:'Wer oder was', color:'#1e9e57', light:'#d7f5e3', colorName:'grün',
+       detektiv:'Der Detektiv wartet auf mich.', pirat:'Der Kapitän lacht.', piratQ:'Wer oder was lacht? – der Kapitän' },
+  G: { key:'G', nr:2, name:'Genitiv', q:'Wessen?', qw:'Wessen', color:'#ec7f00', light:'#ffe8c8', colorName:'orange',
+       detektiv:'Die Freude des Detektivs ist riesig.', pirat:'Das ist der Hut des Kapitäns.', piratQ:'Wessen Hut ist das? – des Kapitäns' },
+  D: { key:'D', nr:3, name:'Dativ', q:'Wem?', qw:'Wem', color:'#8b3fc9', light:'#eedffb', colorName:'lila',
+       detektiv:'Ich begegne dem Detektiv.', pirat:'Lola hilft dem Kapitän.', piratQ:'Wem hilft Lola? – dem Kapitän' },
+  A: { key:'A', nr:4, name:'Akkusativ', q:'Wen oder was?', qw:'Wen oder was', color:'#1f95e0', light:'#d9efff', colorName:'hellblau',
+       detektiv:'Ich sehe den Detektiv.', pirat:'Pit sucht den Kapitän.', piratQ:'Wen oder was sucht Pit? – den Kapitän' }
+};
+const CASE_ORDER = ['N','G','D','A'];      // Reihenfolge wie im Heft (1.–4. Fall)
+const PROBE_ORDER = ['N','A','D','G'];     // Reihenfolge wie im Sprachbuch
+
+/* ---------- Seeräuber-Geschichten (je ein Fall) ---------- */
+const STORIES = {
+  N: { title:'Der erste Tag an Bord', icon:'🦜',
+    intro:'Pit und Lola wollen Seeräuber werden. Heute beginnt ihr Abenteuer:',
+    text:'Pit und Lola stehen zum ersten Mal auf einem echten Piratenschiff. [N:Der Kapitän] begrüßt die neuen Junior-Seeräuber. [N:Ein bunter Papagei] sitzt auf seiner Schulter. [N:Die Segel] flattern im Wind. [N:Der Schiffskoch] rührt in einem riesigen Topf. Plötzlich ruft [N:ein lauter Gong] alle zum Essen. [N:Die Fischsuppe] schmeckt nach Salz und Abenteuer. Am Abend funkeln [N:die Sterne] über dem Meer.',
+    questions:[
+      'Wer oder was begrüßt die neuen Junior-Seeräuber?',
+      'Wer oder was sitzt auf seiner Schulter?',
+      'Wer oder was flattert im Wind?',
+      'Wer oder was rührt in einem riesigen Topf?',
+      'Wer oder was ruft alle zum Essen?',
+      'Wer oder was schmeckt nach Salz und Abenteuer?',
+      'Wer oder was funkelt am Abend über dem Meer?'
+    ]},
+  G: { title:'Die geheime Schatzkarte', icon:'🗺️',
+    intro:'In der Kajüte machen Pit und Lola eine spannende Entdeckung:',
+    text:'Lola findet unter dem Bett die Schatzkarte [G:des Großvaters]. Die Ecken [G:der Karte] sind schon ganz zerknittert. Pit erkennt sofort die Spuren [G:eines Riesenkrebses]. Die Höhle [G:des Drachen] liegt hinter dem Wasserfall. Nachts hört man das Lied [G:der Wale]. Ganz am Ende wartet die Krone [G:des Königs]. Die Freude [G:der Kinder] ist riesig!',
+    questions:[
+      'Wessen Schatzkarte findet Lola?',
+      'Wessen Ecken sind ganz zerknittert?',
+      'Wessen Spuren erkennt Pit?',
+      'Wessen Höhle liegt hinter dem Wasserfall?',
+      'Wessen Lied hört man nachts?',
+      'Wessen Krone wartet ganz am Ende?',
+      'Wessen Freude ist riesig?'
+    ]},
+  D: { title:'Freunde auf hoher See', icon:'🐬',
+    intro:'Als Seeräuber muss man gute Freunde haben:',
+    text:'Pit hilft [D:dem Schiffsjungen] beim Knotenbinden. Lola schenkt [D:der Meerjungfrau] eine glänzende Muschel. [D:Dem Papagei] bringen die beiden ein lustiges Lied bei. [D:Den Delfinen] werfen sie kleine Fische zu. Abends erzählt der Kapitän [D:den Kindern] eine Gruselgeschichte. [D:Dem Hai] gehen alle lieber aus dem Weg. Die alte Schatzkiste gehört übrigens [D:dem Großvater].',
+    questions:[
+      'Wem hilft Pit beim Knotenbinden?',
+      'Wem schenkt Lola eine glänzende Muschel?',
+      'Wem bringen die beiden ein lustiges Lied bei?',
+      'Wem werfen sie kleine Fische zu?',
+      'Wem erzählt der Kapitän eine Gruselgeschichte?',
+      'Wem gehen alle lieber aus dem Weg?',
+      'Wem gehört die alte Schatzkiste?'
+    ]},
+  A: { title:'Viel Arbeit an Deck', icon:'🔭',
+    intro:'Auch auf einem Piratenschiff gibt es jeden Tag viel zu tun:',
+    text:'Jeden Morgen schrubben Pit und Lola [A:das Deck]. Der Schiffskoch backt [A:einen Kokoskuchen]. Lola flickt [A:das zerrissene Segel]. Pit klettert auf den Mast und sieht [A:einen Wal]. Sofort ruft er [A:die ganze Mannschaft]. Gemeinsam ziehen alle [A:den schweren Anker] hoch. Am Abend füttern sie [A:den hungrigen Papagei].',
+    questions:[
+      'Wen oder was schrubben Pit und Lola jeden Morgen?',
+      'Wen oder was backt der Schiffskoch?',
+      'Wen oder was flickt Lola?',
+      'Wen oder was sieht Pit vom Mast aus?',
+      'Wen oder was ruft er sofort?',
+      'Wen oder was ziehen alle gemeinsam hoch?',
+      'Wen oder was füttern sie am Abend?'
+    ]}
+};
+
+/* ---------- Frage-Werkstatt: „Stelle selbst die Frage“ ---------- */
+const FRAGEN = [
+  { s:'[X:Der Papagei] krächzt den ganzen Tag.', c:'N', q:'Wer oder was krächzt den ganzen Tag?' },
+  { s:'[X:Das Fernrohr] liegt auf dem Tisch.', c:'N', q:'Wer oder was liegt auf dem Tisch?' },
+  { s:'[X:Ein Pirat] singt ein Seemannslied.', c:'N', q:'Wer oder was singt ein Seemannslied?' },
+  { s:'Die Goldmünzen [X:des Kapitäns] glänzen.', c:'G', q:'Wessen Goldmünzen glänzen?' },
+  { s:'Pit bewundert das Schiff [X:der Königin].', c:'G', q:'Wessen Schiff bewundert Pit?' },
+  { s:'Die Netze [X:der Fischer] sind voll.', c:'G', q:'Wessen Netze sind voll?' },
+  { s:'Lola bringt [X:dem Schiffskoch] eine Kokosnuss.', c:'D', q:'Wem bringt Lola eine Kokosnuss?' },
+  { s:'Pit winkt [X:den Delfinen] zu.', c:'D', q:'Wem winkt Pit zu?' },
+  { s:'Die Kiste gehört [X:dem Großvater].', c:'D', q:'Wem gehört die Kiste?' },
+  { s:'Die Piraten holen [X:den Anker] ein.', c:'A', q:'Wen oder was holen die Piraten ein?' },
+  { s:'Lola sucht [X:ihre Augenklappe].', c:'A', q:'Wen oder was sucht Lola?' },
+  { s:'Der Kapitän ruft [X:die Kinder].', c:'A', q:'Wen oder was ruft der Kapitän?' }
+];
+
+/* ---------- Fallprobe (Sprachbuch S. 14–17 / Arbeitsheft) ---------- */
+const NOUNS_PROBE = {
+  pirat:     { pl:false, N:'der Pirat', A:'den Piraten', D:'dem Piraten', G:'des Piraten' },
+  detektivin:{ pl:false, N:'die Detektivin', A:'die Detektivin', D:'der Detektivin', G:'der Detektivin' },
+  kind:      { pl:false, N:'das Kind', A:'das Kind', D:'dem Kind', G:'des Kindes' },
+  huehner:   { pl:true,  N:'die Hühner', A:'die Hühner', D:'den Hühnern', G:'der Hühner' }
+};
+const FALLPROBE = [
+  { s:'[X:Der Pirat] sucht seinen Schatz.', n:'pirat', c:'N', q:'Wer oder was sucht seinen Schatz?' },
+  { s:'Die Möwe ärgert [X:den Piraten].', n:'pirat', c:'A', q:'Wen oder was ärgert die Möwe?' },
+  { s:'Lola winkt [X:dem Piraten] zu.', n:'pirat', c:'D', q:'Wem winkt Lola zu?' },
+  { s:'Der Hut [X:des Piraten] ist schwarz.', n:'pirat', c:'G', q:'Wessen Hut ist schwarz?' },
+  { s:'[X:Die Detektivin] folgt einer Spur.', n:'detektivin', c:'N', q:'Wer oder was folgt einer Spur?' },
+  { s:'Die Lupe [X:der Detektivin] ist verschwunden.', n:'detektivin', c:'G', q:'Wessen Lupe ist verschwunden?' },
+  { s:'Pit hilft [X:der Detektivin].', n:'detektivin', c:'D', q:'Wem hilft Pit?' },
+  { s:'Alle fragen [X:die Detektivin].', n:'detektivin', c:'A', q:'Wen oder was fragen alle?' },
+  { s:'[X:Das Kind] will schnell nach Hause.', n:'kind', c:'N', q:'Wer oder was will schnell nach Hause?' },
+  { s:'Ich folge [X:dem Kind].', n:'kind', c:'D', q:'Wem folge ich?' },
+  { s:'Die Mütze [X:des Kindes] ist rot.', n:'kind', c:'G', q:'Wessen Mütze ist rot?' },
+  { s:'Die Lehrerin lobt [X:das Kind].', n:'kind', c:'A', q:'Wen oder was lobt die Lehrerin?' },
+  { s:'[X:Die Hühner] gackern laut.', n:'huehner', c:'N', q:'Wer oder was gackert laut?' },
+  { s:'Der Bauer füttert [X:die Hühner].', n:'huehner', c:'A', q:'Wen oder was füttert der Bauer?' },
+  { s:'Lola gibt [X:den Hühnern] Körner.', n:'huehner', c:'D', q:'Wem gibt Lola Körner?' },
+  { s:'Die Eier [X:der Hühner] sind braun.', n:'huehner', c:'G', q:'Wessen Eier sind braun?' }
+];
+
+/* ---------- Artikel-Tabelle (Arbeitsheft S. 13–15) ---------- */
+/* art: Artikel je Fall; end: erlaubte Endungen je Fall ('' = keine Endung) */
+const M = (base, gen) => ({ g:'m', base, art:{N:'der',A:'den',D:'dem',G:'des'}, end:{N:[''],A:[''],D:[''],G:gen} });
+const F = (base) => ({ g:'f', base, art:{N:'die',A:'die',D:'der',G:'der'}, end:{N:[''],A:[''],D:[''],G:['']} });
+const NT = (base, gen) => ({ g:'n', base, art:{N:'das',A:'das',D:'dem',G:'des'}, end:{N:[''],A:[''],D:[''],G:gen} });
+const PL = (base, dat) => ({ g:'pl', base, art:{N:'die',A:'die',D:'den',G:'der'}, end:{N:[''],A:[''],D:dat,G:['']} });
+const TABLE_NOUNS = [
+  M('Dieb',['es','s']), M('Hamster',['s']), M('Baum',['es','s']), M('Tisch',['es','s']), M('Hund',['es','s']),
+  { g:'m', base:'Pirat', art:{N:'der',A:'den',D:'dem',G:'des'}, end:{N:[''],A:['en'],D:['en'],G:['en']} },
+  F('Tafel'), F('Flasche'), F('Köchin'), F('Oma'), F('Möwe'),
+  NT('Mädchen',['s']), NT('Kamel',['s']), NT('Fenster',['s']), NT('Buch',['es','s']), NT('Schaf',['es','s']),
+  PL('Menschen',['']), PL('Katzen',['']), PL('Steine',['n']), PL('Kinder',['n']), PL('Türen',[''])
+];
+const GENDER_LABEL = { m:'männlich', f:'weiblich', n:'sächlich', pl:'Mehrzahl' };
+
+/* ---------- Sätze mit allen Fällen (Farbmarker, Piratenfunk, Schatztruhen) ---------- */
+const MIXED = [
+  '[N:Der Kapitän] zeigt [D:dem Schiffsjungen] [A:die Schatzkarte].',
+  '[N:Lola] gibt [D:dem Papagei] [A:einen Keks].',
+  '[N:Die Flagge] [G:des Schiffes] flattert im Wind.',
+  '[N:Pit] erzählt [D:der Meerjungfrau] [A:eine Geschichte].',
+  '[N:Die Mannschaft] repariert [A:den Mast].',
+  '[N:Der Schiffskoch] bringt [D:den Kindern] [A:frische Orangen].',
+  '[N:Die Kiste] [G:des Großvaters] ist schwer.',
+  '[N:Die Möwe] klaut [D:dem Kapitän] [A:den Hut].',
+  '[N:Das Lied] [G:der Wale] klingt traurig.',
+  '[N:Ein Delfin] folgt [D:dem Schiff].',
+  '[N:Die Kinder] schrubben [A:das Deck].',
+  '[A:Den Schatz] findet [N:der Kapitän] nie.',
+  '[N:Die Krone] [G:der Königin] glitzert.',
+  '[N:Der Papagei] ärgert [A:den Schiffskoch].',
+  '[N:Lola] schenkt [D:ihrem Bruder] [A:ein Fernrohr].',
+  '[N:Die Augenklappe] [G:des Piraten] ist schwarz.',
+  '[N:Die Piraten] winken [D:den Delfinen] zu.',
+  '[N:Ein Pirat] sucht [A:einen Papagei].'
+];
+
+/* ---------- Fehlerdetektiv (Arbeitsheft „Überprüfe…“) ---------- */
+const FEHLER = [
+  { s:'Die Mannschaft sucht [X:der Kapitän].', ok:false, fix:'den Kapitän', opts:['den Kapitän','dem Kapitän','des Kapitäns'], c:'A', q:'Wen oder was sucht die Mannschaft?' },
+  { s:'Lola bringt [X:dem Kapitän] einen Tee.', ok:true, c:'D', q:'Wem bringt Lola einen Tee?' },
+  { s:'Der Hut [X:die Kapitän] ist rot.', ok:false, fix:'des Kapitäns', opts:['des Kapitäns','den Kapitän','dem Kapitän'], c:'G', q:'Wessen Hut ist rot?' },
+  { s:'[X:Der Kapitän] steht am Steuer.', ok:true, c:'N', q:'Wer oder was steht am Steuer?' },
+  { s:'Pit hilft [X:die Köchin].', ok:false, fix:'der Köchin', opts:['der Köchin','den Köchin','das Köchin'], c:'D', q:'Wem hilft Pit?' },
+  { s:'Die Schürze [X:der Köchin] ist voller Mehl.', ok:true, c:'G', q:'Wessen Schürze ist voller Mehl?' },
+  { s:'Wir begrüßen [X:dem Schiffskoch].', ok:false, fix:'den Schiffskoch', opts:['den Schiffskoch','der Schiffskoch','des Schiffskochs'], c:'A', q:'Wen oder was begrüßen wir?' },
+  { s:'Das Segel [X:des Schiffes] ist zerrissen.', ok:true, c:'G', q:'Wessen Segel ist zerrissen?' },
+  { s:'Die Piraten winken [X:das Kind] zu.', ok:false, fix:'dem Kind', opts:['dem Kind','den Kind','des Kindes'], c:'D', q:'Wem winken die Piraten zu?' },
+  { s:'Lola erzählt [X:den Kindern] eine Geschichte.', ok:true, c:'D', q:'Wem erzählt Lola eine Geschichte?' },
+  { s:'Pit schenkt [X:die Kinder] einen Ball.', ok:false, fix:'den Kindern', opts:['den Kindern','den Kinder','der Kinder'], c:'D', q:'Wem schenkt Pit einen Ball?' },
+  { s:'Das Lachen [X:das Kindes] ist laut.', ok:false, fix:'des Kindes', opts:['des Kindes','dem Kind','den Kindes'], c:'G', q:'Wessen Lachen ist laut?' },
+  { s:'Ich sehe [X:die Möwe].', ok:true, c:'A', q:'Wen oder was sehe ich?' },
+  { s:'[X:Den Papagei] krächzt laut.', ok:false, fix:'Der Papagei', opts:['Der Papagei','Dem Papagei','Die Papagei'], c:'N', q:'Wer oder was krächzt laut?' }
+];
+
+/* ---------- Kanonen-Blitz: Satzbausteine ---------- */
+const BLITZ_NOUNS = [
+  { g:'m', f:{N:['der','Kapitän'],A:['den','Kapitän'],D:['dem','Kapitän'],G:['des','Kapitäns']} },
+  { g:'m', f:{N:['der','Schiffskoch'],A:['den','Schiffskoch'],D:['dem','Schiffskoch'],G:['des','Schiffskochs']} },
+  { g:'m', f:{N:['der','Delfin'],A:['den','Delfin'],D:['dem','Delfin'],G:['des','Delfins']} },
+  { g:'f', f:{N:['die','Köchin'],A:['die','Köchin'],D:['der','Köchin'],G:['der','Köchin']} },
+  { g:'f', f:{N:['die','Meerjungfrau'],A:['die','Meerjungfrau'],D:['der','Meerjungfrau'],G:['der','Meerjungfrau']} },
+  { g:'f', f:{N:['die','Möwe'],A:['die','Möwe'],D:['der','Möwe'],G:['der','Möwe']} },
+  { g:'n', f:{N:['das','Kind'],A:['das','Kind'],D:['dem','Kind'],G:['des','Kindes']} },
+  { g:'n', f:{N:['das','Krokodil'],A:['das','Krokodil'],D:['dem','Krokodil'],G:['des','Krokodils']} },
+  { g:'n', f:{N:['das','Mädchen'],A:['das','Mädchen'],D:['dem','Mädchen'],G:['des','Mädchens']} },
+  { g:'pl', f:{N:['die','Kinder'],A:['die','Kinder'],D:['den','Kindern'],G:['der','Kinder']} },
+  { g:'pl', f:{N:['die','Piraten'],A:['die','Piraten'],D:['den','Piraten'],G:['der','Piraten']} },
+  { g:'pl', f:{N:['die','Möwen'],A:['die','Möwen'],D:['den','Möwen'],G:['der','Möwen']} }
+];
+/* {X} = Artikel + Nomen; sg/pl = Verbform */
+const BLITZ_TEMPLATES = [
+  { c:'N', sg:'{X} schläft an Deck.', pl:'{X} schlafen an Deck.' },
+  { c:'N', sg:'{X} lacht laut.', pl:'{X} lachen laut.' },
+  { c:'A', sg:'Pit sucht {X}.', pl:'Pit sucht {X}.' },
+  { c:'A', sg:'Lola malt {X}.', pl:'Lola malt {X}.' },
+  { c:'D', sg:'Lola hilft {X}.', pl:'Lola hilft {X}.' },
+  { c:'D', sg:'Pit winkt {X} zu.', pl:'Pit winkt {X} zu.' },
+  { c:'G', sg:'Das ist der Hut {X}.', pl:'Das ist der Hut {X}.' },
+  { c:'G', sg:'Die Stimme {X} ist laut.', pl:'Die Stimme {X} ist laut.' }
+];
+
+/* ---------- Avatare ---------- */
+const AV_CREATURES = ['🦜','🐙','🦈','🐢','🦀','🐳','🐬','🐊','🦑','🐧','🦊','🐱','🐶','🦄','🐉','🐸','🦁','🐼','🐵','🤖','👻','🐯'];
+const AV_BG = ['#ff6b6b','#ff9f43','#ffd43b','#51cf66','#20c997','#339af0','#845ef7','#f06595','#343a40','#e9ecef'];
+const AV_ACC = ['','🏴‍☠️','👑','🎩','🕶️','⭐','⚓','💎','🎀','🧢','🔥'];
+
+</script>
+<script>
+{
+'use strict';
+/* ===================== HILFSFUNKTIONEN ===================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pickN = (a, n) => shuffle(a).slice(0, n);
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const rnd = a => a[Math.floor(Math.random() * a.length)];
+const APP = $('#app');
+
+function parseMarked(str) {
+  const segs = []; const re = /\[([NGDAX]):([^\]]+)\]/g; let last = 0, m, i = 0;
+  while ((m = re.exec(str))) {
+    if (m.index > last) segs.push({ t: str.slice(last, m.index) });
+    segs.push({ t: m[2], c: m[1], id: i++ });
+    last = re.lastIndex;
+  }
+  if (last < str.length) segs.push({ t: str.slice(last) });
+  return segs;
+}
+const plain = str => str.replace(/\[[NGDAX]:([^\]]+)\]/g, '$1');
+const chunks = str => parseMarked(str).filter(s => s.c);
+/* Satz mit hervorgehobener Wortgruppe */
+function sentHTML(str, cls = 'mark') {
+  return parseMarked(str).map(s => s.c ? `<span class="${typeof cls === 'function' ? cls(s) : cls}">${esc(s.t)}</span>` : esc(s.t)).join('');
+}
+const caseLabel = c => `${CASES[c].nr}. Fall (${CASES[c].name})`;
+
+/* ===================== SPEICHER ===================== */
+const STORE_KEY = 'vierFaellePiraten.v1';
+let memStore = null;
+function loadDB() {
+  try { const r = localStorage.getItem(STORE_KEY); if (r) return JSON.parse(r); } catch (e) {}
+  return memStore || { profiles: [], current: null, settings: {} };
+}
+let DB = loadDB();
+DB.settings = Object.assign({ rate: 0.95, sound: true, voiceURI: '', qrUrl: '' }, DB.settings || {});
+DB.profiles = DB.profiles || [];
+function save() { memStore = DB; try { localStorage.setItem(STORE_KEY, JSON.stringify(DB)); } catch (e) {} }
+function me() { return DB.profiles.find(p => p.id === DB.current) || null; }
+function newProfile(name, av) {
+  return { id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, av, coins: 0, badges: {}, best: {}, streak: 0, bestStreak: 0,
+    stats: { tablesPerfect: 0, blitzBest: 0 }, created: Date.now() };
+}
+
+/* ===================== SOUND ===================== */
+let actx = null;
+function tone(freqs, dur = .14, type = 'sine', gap = .09, vol = .14) {
+  if (!DB.settings.sound) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const t0 = actx.currentTime + .01;
+    freqs.forEach((f, i) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type; o.frequency.value = f;
+      const st = t0 + i * gap;
+      g.gain.setValueAtTime(.0001, st);
+      g.gain.exponentialRampToValueAtTime(vol, st + .02);
+      g.gain.exponentialRampToValueAtTime(.0001, st + dur);
+      o.connect(g); g.connect(actx.destination);
+      o.start(st); o.stop(st + dur + .05);
+    });
+  } catch (e) {}
+}
+const SFX = {
+  ok: () => tone([660, 990], .2, 'triangle', .1),
+  bad: () => tone([240, 190], .22, 'sine', .13, .1),
+  badge: () => tone([523, 659, 784, 1047, 1319], .3, 'triangle', .11),
+  flip: () => tone([520], .07, 'triangle', 0, .06),
+  coin: () => tone([1175, 1568], .1, 'square', .07, .04)
+};
+
+/* ===================== VORLESEN (möglichst natürliche Stimme) ===================== */
+const Speech = {
+  ok: 'speechSynthesis' in window,
+  voices: [],
+  voice: null,
+  btn: null,
+  init() {
+    if (!this.ok) return;
+    const load = () => {
+      this.voices = speechSynthesis.getVoices().filter(v => /^de([-_]|$)/i.test(v.lang));
+      this.choose();
+      if (typeof onVoicesChanged === 'function') onVoicesChanged();
+    };
+    load();
+    try { speechSynthesis.addEventListener('voiceschanged', load); } catch (e) { speechSynthesis.onvoiceschanged = load; }
+  },
+  score(v) {
+    const n = v.name.toLowerCase(); let s = 0;
+    if (/natural|neural|online/.test(n)) s += 60;          // Edge: „Katja Online (Natural)“ u. a.
+    if (/premium|enhanced|erweitert|verbessert|siri/.test(n)) s += 50; // Apple: Premium/Erweitert
+    if (/google/.test(n)) s += 30;
+    if (/katja|seraphina|amala|anna|helena|petra|marlene|vicki|florian|conrad|killian|louisa|elke/.test(n)) s += 10;
+    if (/de-de|de_de/i.test(v.lang)) s += 6;
+    if (/compact|espeak|robot|grandma|grandpa|eddy|flo|reed|rocko|sandy|shelley/.test(n)) s -= 45;
+    if (v.localService === false) s += 4;
+    return s;
+  },
+  choose() {
+    if (!this.voices.length) { this.voice = null; return; }
+    const saved = DB.settings.voiceURI && this.voices.find(v => v.voiceURI === DB.settings.voiceURI);
+    this.voice = saved || this.voices.slice().sort((a, b) => this.score(b) - this.score(a))[0];
+  },
+  clean(t) {
+    return String(t)
+      .replace(/_{2,}/g, ' … ')
+      .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '')
+      .replace(/\s*–\s*/g, ', ')
+      .replace(/„|“|"/g, '')
+      .replace(/\s+/g, ' ').trim();
+  },
+  speak(text, btn) {
+    if (!this.ok) { toast(false, 'Dieses Gerät kann leider nicht vorlesen.'); return; }
+    this.stop();
+    const parts = this.clean(text).match(/[^.!?:]+[.!?:]*/g) || [];
+    if (!parts.length) return;
+    this.btn = btn || null; if (btn) btn.classList.add('on');
+    parts.forEach((p, i) => {
+      const u = new SpeechSynthesisUtterance(p.trim());
+      u.lang = (this.voice && this.voice.lang) || 'de-DE';
+      if (this.voice) u.voice = this.voice;
+      u.rate = Number(DB.settings.rate) || .95; u.pitch = 1;
+      if (i === parts.length - 1) { u.onend = u.onerror = () => { if (this.btn) this.btn.classList.remove('on'); this.btn = null; }; }
+      speechSynthesis.speak(u);
+    });
+  },
+  stop() { if (!this.ok) return; try { speechSynthesis.cancel(); } catch (e) {} if (this.btn) this.btn.classList.remove('on'); this.btn = null; }
+};
+let onVoicesChanged = null;
+const sp = (txt) => `<button class="speak" data-say="${esc(txt)}" aria-label="Vorlesen" title="Vorlesen">🔊</button>`;
+
+/* ===================== FEEDBACK & EFFEKTE ===================== */
+let toastTimer;
+function toast(ok, msg, ms = 2200) {
+  const t = $('#toast'); t.className = 'toast show ' + (ok ? 'ok' : 'bad');
+  t.innerHTML = `<span style="font-size:28px">${ok ? '✅' : '🤔'}</span><span>${msg}</span>`;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), ms);
+}
+const PRAISE = ['Arrr, richtig!', 'Volltreffer!', 'Super gemacht!', 'Klasse, Seeräuber-Profi!', 'Genau so!', 'Spitze!', 'Ahoi, das stimmt!'];
+const TRYAGAIN = ['Fast! Versuch es noch einmal.', 'Hmm, schau noch einmal genau hin.', 'Nicht ganz – du schaffst das!'];
+function confetti() {
+  const cv = $('#confetti'); const ctx = cv.getContext('2d');
+  cv.width = innerWidth; cv.height = innerHeight;
+  const cols = ['#1e9e57', '#ec7f00', '#8b3fc9', '#1f95e0', '#ffc83d', '#ff6b6b'];
+  const ps = Array.from({ length: 140 }, () => ({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * .4, vx: (Math.random() - .5) * 4, vy: 2 + Math.random() * 4, r: 4 + Math.random() * 6, c: rnd(cols), a: Math.random() * 6 }));
+  let f = 0;
+  (function step() {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ps.forEach(p => { p.x += p.vx; p.y += p.vy; p.a += .1; ctx.fillStyle = p.c; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 1.6); ctx.restore(); });
+    if (++f < 150) requestAnimationFrame(step); else ctx.clearRect(0, 0, cv.width, cv.height);
+  })();
+}
+
+/* ===================== MÜNZEN, RÄNGE, ABZEICHEN ===================== */
+const RANKS = [[0, 'Deckschrubber', '🧽'], [150, 'Knotenprofi', '🪢'], [400, 'Steuerprofi', '☸️'], [800, 'Schatzjäger', '💎'], [1400, 'Kapitän der Fälle', '👑']];
+function rankOf(c) { let r = RANKS[0], next = null; for (let i = 0; i < RANKS.length; i++) { if (c >= RANKS[i][0]) { r = RANKS[i]; next = RANKS[i + 1] || null; } } return { r, next }; }
+let roundCoins = 0;
+function award(first) {
+  const p = me(); if (!p) return;
+  const add = first ? 10 : 3; p.coins += add; roundCoins += add;
+  if (first) { p.streak++; p.bestStreak = Math.max(p.bestStreak, p.streak); } else p.streak = 0;
+  save(); updateTop(true);
+}
+function miss() { const p = me(); if (p) { p.streak = 0; save(); } }
+
+const ISLANDS = [
+  { id: 'kompass', group: 1, icon: '🧭', name: 'Fall-Kompass', d: 'Lerne die vier Fälle und ihre Fragen kennen.', pass: 100 },
+  { id: 'memory', group: 1, icon: '🃏', name: 'Fälle-Memory', d: 'Finde Paare, die zum selben Fall gehören.', pass: 60 },
+  { id: 'storyN', group: 2, icon: '🦜', name: 'Kapitel 1: Wer oder was?', d: 'Der erste Tag an Bord – Nominativ', pass: 70, c: 'N' },
+  { id: 'storyG', group: 2, icon: '🗺️', name: 'Kapitel 2: Wessen?', d: 'Die geheime Schatzkarte – Genitiv', pass: 70, c: 'G' },
+  { id: 'storyD', group: 2, icon: '🍾', name: 'Kapitel 3: Wem?', d: 'Freunde auf hoher See – Dativ', pass: 70, c: 'D' },
+  { id: 'storyA', group: 2, icon: '🔭', name: 'Kapitel 4: Wen oder was?', d: 'Viel Arbeit an Deck – Akkusativ', pass: 70, c: 'A' },
+  { id: 'frage', group: 3, icon: '❓', name: 'Frage-Werkstatt', d: 'Stelle selbst die richtige Frage.', pass: 70 },
+  { id: 'fallprobe', group: 3, icon: '🔬', name: 'Fallprobe-Labor', d: 'Welcher Beispielsatz passt? Mach die Fallprobe!', pass: 70 },
+  { id: 'tabelle', group: 3, icon: '📋', name: 'Artikel-Tabelle', d: 'Setze Artikel und Endungen in allen vier Fällen ein.', pass: 70 },
+  { id: 'marker', group: 4, icon: '🖍️', name: 'Farbmarker-Riff', d: 'Unterstreiche jede Wortgruppe in der richtigen Farbe.', pass: 70 },
+  { id: 'funk', group: 4, icon: '📻', name: 'Piratenfunk', d: 'Hör genau hin: Welcher Artikel? Welcher Fall?', pass: 70 },
+  { id: 'sort', group: 4, icon: '💰', name: 'Schatztruhen', d: 'Sortiere die Wortgruppen in die richtige Truhe.', pass: 70 },
+  { id: 'fehler', group: 4, icon: '🕵️', name: 'Fehlerdetektiv', d: 'Steht das Nomen im richtigen Fall?', pass: 70 },
+  { id: 'blitz', group: 4, icon: '💣', name: 'Kanonen-Blitz', d: '60 Sekunden: Welcher Artikel passt?', pass: 50 }
+];
+const GROUPS = { 1: '⚓ Start: Die vier Fälle kennenlernen', 2: '🏴‍☠️ Unterwegs mit den Junior-Seeräubern', 3: '🔧 Werkstatt: Fälle bestimmen', 4: '🌊 Abenteuer-Inseln zum Üben' };
+
+const BADGES = [
+  { id: 'start', icon: '⚓', name: 'Leinen los!', desc: 'Deine erste Insel besucht.', test: p => Object.keys(p.best).length >= 1 },
+  { id: 'kompass', icon: '🧭', name: 'Kompass-Kenner', desc: 'Alle vier Fälle im Fall-Kompass aufgedeckt.', test: p => (p.best.kompass || 0) >= 100 },
+  { id: 'memory', icon: '🃏', name: 'Memory-Meister', desc: 'Das Fälle-Memory gelöst.', test: p => (p.best.memory || 0) >= 60 },
+  { id: 'storyN', icon: '🦜', name: 'Nominativ-Navigator', desc: 'Kapitel 1 „Wer oder was?“ geschafft.', test: p => (p.best.storyN || 0) >= 70 },
+  { id: 'storyG', icon: '🗺️', name: 'Genitiv-Goldsucher', desc: 'Kapitel 2 „Wessen?“ geschafft.', test: p => (p.best.storyG || 0) >= 70 },
+  { id: 'storyD', icon: '🐬', name: 'Dativ-Delfin', desc: 'Kapitel 3 „Wem?“ geschafft.', test: p => (p.best.storyD || 0) >= 70 },
+  { id: 'storyA', icon: '🔭', name: 'Akkusativ-Ausguck', desc: 'Kapitel 4 „Wen oder was?“ geschafft.', test: p => (p.best.storyA || 0) >= 70 },
+  { id: 'frage', icon: '❓', name: 'Fragen-Profi', desc: 'In der Frage-Werkstatt mindestens 70 %.', test: p => (p.best.frage || 0) >= 70 },
+  { id: 'fallprobe', icon: '🔬', name: 'Fallprobe-Forscher', desc: 'Im Fallprobe-Labor mindestens 70 %.', test: p => (p.best.fallprobe || 0) >= 70 },
+  { id: 'tabelle', icon: '📋', name: 'Tabellen-Kapitän', desc: '3 Artikel-Tabellen ganz ohne Fehler.', test: p => p.stats.tablesPerfect >= 3 },
+  { id: 'marker', icon: '🖍️', name: 'Farbmeister', desc: 'Im Farbmarker-Riff mindestens 80 %.', test: p => (p.best.marker || 0) >= 80 },
+  { id: 'funk', icon: '📻', name: 'Super-Ohren', desc: 'Beim Piratenfunk mindestens 70 %.', test: p => (p.best.funk || 0) >= 70 },
+  { id: 'sort', icon: '💰', name: 'Schatz-Sortierer', desc: 'Alle Schätze ohne Fehler sortiert.', test: p => (p.best.sort || 0) >= 100 },
+  { id: 'fehler', icon: '🕵️', name: 'Fehlerdetektiv', desc: 'Beim Fehlerdetektiv mindestens 75 %.', test: p => (p.best.fehler || 0) >= 75 },
+  { id: 'blitz', icon: '💣', name: 'Kanonen-Blitz', desc: '15 Punkte im Kanonen-Blitz.', test: p => p.stats.blitzBest >= 15 },
+  { id: 'streak', icon: '🔥', name: 'Serien-Seeräuber', desc: '10 Antworten hintereinander auf Anhieb richtig.', test: p => p.bestStreak >= 10 },
+  { id: 'coins', icon: '🪙', name: 'Goldmünzen-Sammler', desc: '500 Goldmünzen gesammelt.', test: p => p.coins >= 500 },
+  { id: 'master', icon: '👑', name: 'Kapitän der vier Fälle', desc: 'Alle Inseln geschafft!', test: p => ISLANDS.every(i => (p.best[i.id] || 0) >= i.pass) }
+];
+function checkBadges() {
+  const p = me(); if (!p) return [];
+  const fresh = BADGES.filter(b => !p.badges[b.id] && b.test(p));
+  fresh.forEach(b => p.badges[b.id] = Date.now());
+  if (fresh.length) save();
+  return fresh;
+}
+const stars = pct => pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 40 ? 1 : 0;
+const starStr = (n, max = 3) => '⭐'.repeat(n) + '☆'.repeat(max - n);
+
+/* ===================== NAVIGATION ===================== */
+let cleanup = null;
+function go(fn, ...args) {
+  Speech.stop();
+  if (cleanup) { try { cleanup(); } catch (e) {} cleanup = null; }
+  fn(...args);
+  try { window.scrollTo(0, 0); } catch (e) {}
+}
+function avatarHTML(av, size = 56) {
+  return `<span class="avatar" style="--s:${size}px;background:${esc(av.bg)}"><span>${esc(av.e)}</span>${av.acc ? `<span class="acc">${esc(av.acc)}</span>` : ''}</span>`;
+}
+function topHTML() {
+  const p = me(); if (!p) return '';
+  const { r } = rankOf(p.coins);
+  return `<div class="top">
+    <button class="who" data-act="map" title="Zur Inselkarte">${avatarHTML(p.av, 50)}<span>${esc(p.name)}<small>${r[2]} ${r[1]}</small></span></button>
+    <span class="pill" id="coins">🪙 <span>${p.coins}</span></span>
+    <span class="pill" title="Richtig in Folge">🔥 ${p.streak}</span>
+    <button class="iconbtn" data-act="map" title="Inselkarte">🗺️</button>
+    <button class="iconbtn" data-act="badges" title="Abzeichen">🏅 ${Object.keys(p.badges).length}</button>
+    <button class="iconbtn" data-act="sound" title="Töne an/aus">${DB.settings.sound ? '🔔' : '🔕'}</button>
+  </div>`;
+}
+function updateTop(bump) {
+  const p = me(); const t = $('.top'); if (!p || !t) return;
+  t.outerHTML = topHTML();
+  if (bump) { const c = $('#coins'); if (c) c.classList.add('coinpop'); }
+}
+
+/* Globale Klicks */
+document.addEventListener('click', e => {
+  const s = e.target.closest('[data-say]');
+  if (s) { if (s.classList.contains('on')) Speech.stop(); else Speech.speak(s.dataset.say, s); return; }
+  const a = e.target.closest('[data-act]'); if (!a) return;
+  const act = a.dataset.act;
+  if (act === 'map') go(screenMap);
+  else if (act === 'badges') go(screenBadges);
+  else if (act === 'sound') { DB.settings.sound = !DB.settings.sound; save(); updateTop(); }
+  else if (act === 'profiles') go(screenProfiles);
+});
+
+/* ===================== PROFILE ===================== */
+function screenProfiles() {
+  APP.innerHTML = `
+  <div class="hero" style="justify-content:center;text-align:center;flex-direction:column">
+    <div style="font-size:64px;line-height:1">🏴‍☠️</div>
+    <h1>Die vier Fälle</h1>
+    <div style="font-size:21px">Unterwegs mit den Junior-Seeräubern Pit und Lola</div>
+  </div>
+  <div class="card paper">
+    <h2 class="center">Wer segelt heute mit?</h2>
+    <div class="profiles">
+      ${DB.profiles.map(p => `<button class="prof" data-pid="${esc(p.id)}">${avatarHTML(p.av, 84)}<span>${esc(p.name)}</span><small class="muted">🪙 ${p.coins} · 🏅 ${Object.keys(p.badges).length}</small></button>`).join('')}
+      <button class="prof new" id="newProf" style="color:var(--ink);border-color:#c9b37a"><span style="font-size:56px;line-height:1">➕</span><span>Neu anheuern</span></button>
+    </div>
+    <p class="muted center">Dein Fortschritt wird auf diesem Gerät gespeichert.</p>
+  </div>
+  <p class="center" style="margin-top:22px"><button class="btn ghost small" id="teacher" style="color:#fff">🔒 Bereich für Lehrkräfte</button></p>`;
+  $$('.prof[data-pid]').forEach(b => b.onclick = () => { DB.current = b.dataset.pid; save(); go(screenMap); });
+  $('#newProf').onclick = () => go(screenCreate);
+  $('#teacher').onclick = () => go(screenTeacherGate);
+}
+
+function screenCreate(editId) {
+  const ed = editId ? DB.profiles.find(p => p.id === editId) : null;
+  const av = ed ? Object.assign({}, ed.av) : { e: rnd(AV_CREATURES), bg: rnd(AV_BG), acc: '🏴‍☠️' };
+  let name = ed ? ed.name : '';
+  APP.innerHTML = `
+  <div class="card paper">
+    <div class="row spread"><h2>${ed ? 'Avatar ändern' : 'Neu anheuern!'}</h2><button class="btn small" id="back">⬅ Zurück</button></div>
+    <div class="split">
+      <div>
+        <label for="nm"><b>Wie heißt du?</b></label>
+        <input type="text" id="nm" maxlength="20" autocomplete="off" placeholder="Dein Vorname" value="${esc(name)}">
+        <h3 style="margin-top:18px">Wähle dein Tier</h3><div class="pick" id="pe">${AV_CREATURES.map(x => `<button data-v="${x}" aria-label="${x}">${x}</button>`).join('')}</div>
+        <h3 style="margin-top:14px">Hintergrundfarbe</h3><div class="pick colors" id="pb">${AV_BG.map(x => `<button data-v="${x}" style="background:${x}" aria-label="Farbe"></button>`).join('')}</div>
+        <h3 style="margin-top:14px">Extra</h3><div class="pick" id="pa">${AV_ACC.map(x => `<button data-v="${x}" aria-label="${x || 'kein Extra'}">${x || '✖️'}</button>`).join('')}</div>
+      </div>
+      <div class="center" style="position:sticky;top:10px">
+        <div id="prev" style="margin:20px 0"></div>
+        <div id="prevName" class="title" style="font-size:30px"></div>
+        <button class="btn primary" id="ok" style="margin-top:16px;width:100%">${ed ? '💾 Speichern' : '⚓ Anheuern!'}</button>
+        <button class="btn small ghost" id="dice" style="margin-top:12px">🎲 Zufall</button>
+      </div>
+    </div>
+  </div>`;
+  const draw = () => {
+    $('#prev').innerHTML = avatarHTML(av, 170);
+    $('#prevName').textContent = name.trim() || 'Dein Name';
+    [['#pe', 'e'], ['#pb', 'bg'], ['#pa', 'acc']].forEach(([s, k]) => $$(s + ' button').forEach(b => b.classList.toggle('sel', b.dataset.v === av[k])));
+  };
+  [['#pe', 'e'], ['#pb', 'bg'], ['#pa', 'acc']].forEach(([s, k]) => $(s).onclick = e => { const b = e.target.closest('button'); if (!b) return; av[k] = b.dataset.v; SFX.flip(); draw(); });
+  $('#nm').oninput = e => { name = e.target.value; draw(); };
+  $('#dice').onclick = () => { av.e = rnd(AV_CREATURES); av.bg = rnd(AV_BG); av.acc = rnd(AV_ACC); SFX.flip(); draw(); };
+  $('#back').onclick = () => go(ed ? screenMap : screenProfiles);
+  $('#ok').onclick = () => {
+    const n = name.trim().replace(/\s+/g, ' ');
+    if (!n) { toast(false, 'Bitte schreibe zuerst deinen Namen.'); $('#nm').focus(); return; }
+    if (ed) { ed.name = n; ed.av = av; }
+    else { const p = newProfile(n, av); DB.profiles.push(p); DB.current = p.id; }
+    save(); SFX.badge(); go(screenMap);
+  };
+  draw();
+}
+
+/* ===================== INSELKARTE ===================== */
+function screenMap() {
+  const p = me(); if (!p) return go(screenProfiles);
+  const { r, next } = rankOf(p.coins);
+  const prog = next ? Math.round((p.coins - r[0]) / (next[0] - r[0]) * 100) : 100;
+  const done = ISLANDS.filter(i => (p.best[i.id] || 0) >= i.pass).length;
+  let html = topHTML() + `
+  <div class="hero">
+    <button class="btn small" id="editAv" title="Avatar ändern" style="padding:0;background:none;box-shadow:none">${avatarHTML(p.av, 92)}</button>
+    <div style="flex:1 1 260px">
+      <h1>Ahoi, ${esc(p.name)}!</h1>
+      <div>${r[2]} ${r[1]} · ${done} von ${ISLANDS.length} Inseln geschafft</div>
+      <div class="rankbar"><i style="width:${prog}%"></i></div>
+      <div class="muted" style="opacity:.9">${next ? `Noch ${next[0] - p.coins} 🪙 bis „${next[1]}“ ${next[2]}` : 'Höchster Rang erreicht! 👑'}</div>
+    </div>
+    <button class="btn small" data-act="profiles">👥 Wechseln</button>
+  </div>`;
+  let n = 0;
+  [1, 2, 3, 4].forEach(g => {
+    html += `<div class="sectionlabel">${GROUPS[g]}</div><div class="islands">`;
+    ISLANDS.filter(i => i.group === g).forEach(i => {
+      n++;
+      const best = p.best[i.id]; const ok = (best || 0) >= i.pass;
+      html += `<button class="island ${ok ? 'done' : ''}" data-island="${i.id}">
+        <span class="num">${n}</span><span class="ico">${i.icon}</span><b>${esc(i.name)}</b><span class="d">${esc(i.d)}</span>
+        <span class="stars" title="${best != null ? best + ' %' : 'noch nicht gespielt'}">${best != null ? starStr(stars(best)) : ''}${ok ? ' ✅' : ''}</span>
+        ${i.c ? `<span class="casebar" style="background:${CASES[i.c].color}"></span>` : ''}
+      </button>`;
+    });
+    html += `</div>`;
+  });
+  APP.innerHTML = html;
+  $('#editAv').onclick = () => go(screenCreate, p.id);
+  $$('[data-island]').forEach(b => b.onclick = () => startIsland(b.dataset.island));
+}
+function startIsland(id) {
+  roundCoins = 0;
+  const map = { kompass: exKompass, memory: exMemory, frage: exFrage, fallprobe: exFallprobe, tabelle: exTabelle, marker: exMarker, funk: exFunk, sort: exSort, fehler: exFehler, blitz: exBlitz };
+  if (id.startsWith('story')) go(exStory, id.slice(5)); else go(map[id]);
+}
+
+/* ===================== ABZEICHEN ===================== */
+function screenBadges() {
+  const p = me(); if (!p) return go(screenProfiles);
+  const got = Object.keys(p.badges).length;
+  APP.innerHTML = topHTML() + `
+  <div class="ex-head"><h2>🏅 Deine Abzeichen (${got} von ${BADGES.length})</h2><button class="btn small" data-act="map">🗺️ Zur Karte</button></div>
+  <div class="badges">${BADGES.map(b => { const has = p.badges[b.id]; return `<div class="badge ${has ? '' : 'locked'}"><div class="medal">${has ? b.icon : '🔒'}</div><b>${esc(b.name)}</b><small>${esc(b.desc)}</small></div>`; }).join('')}</div>
+  <div class="card paper" style="margin-top:18px"><b>Deine Rekorde:</b> 🪙 ${p.coins} Goldmünzen · 🔥 längste Serie: ${p.bestStreak} · 💣 Kanonen-Blitz: ${p.stats.blitzBest} Punkte · 📋 fehlerfreie Tabellen: ${p.stats.tablesPerfect}</div>`;
+}
+
+/* ===================== ERGEBNIS ===================== */
+const MERKE = {
+  N: 'Die Antwort auf die Frage „Wer oder was?“ steht im 1. Fall (Nominativ). Wir unterstreichen sie grün.',
+  G: 'Die Antwort auf die Frage „Wessen?“ steht im 2. Fall (Genitiv). Wir unterstreichen sie orange.',
+  D: 'Die Antwort auf die Frage „Wem?“ steht im 3. Fall (Dativ). Wir unterstreichen sie lila.',
+  A: 'Die Antwort auf die Frage „Wen oder was?“ steht im 4. Fall (Akkusativ). Wir unterstreichen sie hellblau.'
+};
+function finish(islandId, correct, total, extraHTML = '') {
+  const p = me(); const isl = ISLANDS.find(i => i.id === islandId);
+  const pct = total ? Math.min(100, Math.round(correct / total * 100)) : 100;
+  const prev = p.best[islandId];
+  const record = prev == null || pct > prev;
+  if (record) p.best[islandId] = pct;
+  save();
+  const fresh = checkBadges();
+  const st = stars(pct);
+  try { window.scrollTo(0, 0); } catch (e) {}
+  const msg = st === 3 ? 'Großartig! Du bist ein echter Fälle-Profi!' : st === 2 ? 'Sehr gut gemacht!' : st === 1 ? 'Gut! Mit etwas Übung schaffst du noch mehr Sterne.' : 'Übung macht den Meister – versuch es gleich noch einmal!';
+  APP.innerHTML = topHTML() + `
+  <div class="card paper result">
+    <div style="font-size:54px">${isl.icon}</div>
+    <h2>${esc(isl.name)} – geschafft!</h2>
+    <div class="stars">${starStr(st)}</div>
+    <p style="font-size:22px"><b>${correct} von ${total}</b> auf Anhieb richtig (${pct} %)${record && prev != null ? ' – neuer Rekord! 🎉' : ''}</p>
+    <p style="font-size:22px">${msg} ${sp(msg)}</p>
+    <p class="pill" style="background:#fff3c4;font-size:22px">+ ${roundCoins} 🪙</p>
+    ${extraHTML}
+    ${fresh.length ? `<h3 style="margin-top:18px">Neue Abzeichen!</h3><div class="badges center-badges">${fresh.map(b => `<div class="badge"><div class="medal">${b.icon}</div><b>${esc(b.name)}</b><small>${esc(b.desc)}</small></div>`).join('')}</div>` : ''}
+    <div class="row" style="justify-content:center;margin-top:22px">
+      <button class="btn blue" id="again">🔁 Nochmal</button>
+      <button class="btn primary" data-act="map">🗺️ Zur Inselkarte</button>
+    </div>
+  </div>`;
+  $('#again').onclick = () => startIsland(islandId);
+  if (st >= 2 || fresh.length) { confetti(); }
+  if (fresh.length) SFX.badge(); else if (st >= 2) SFX.ok();
+}
+function exHead(title, instr, cur, total) {
+  return topHTML() + `<div class="ex-head"><h2>${title}</h2><button class="btn small" data-act="map">⬅ Karte</button>
+    ${total ? `<div class="progress"><i style="width:${Math.round(cur / total * 100)}%"></i></div>` : ''}</div>
+    ${instr ? `<div class="instr">${sp(instr)}<span>${instr}</span></div>` : ''}`;
+}
+
+/* ===================== 1) FALL-KOMPASS ===================== */
+function exKompass() {
+  const opened = new Set();
+  const render = () => {
+    APP.innerHTML = exHead('🧭 Fall-Kompass', 'Tippe auf jede Karte und decke die vier Fälle auf. Mit dem Lautsprecher wird dir alles vorgelesen.', opened.size, 4) + `
+    <div class="kgrid">${CASE_ORDER.map(c => { const C = CASES[c]; const open = opened.has(c);
+      return open ? `<div class="kcard" style="border-top:14px solid ${C.color}">
+        <span class="big" style="color:${C.color}">${C.nr}. Fall · ${C.name}</span>
+        <div class="q">${C.q} ${sp(`${C.nr}. Fall: ${C.name}. Die Frage heißt: ${C.q} Beispiel: ${C.pirat} ${C.piratQ}. Fallprobe: ${C.detektiv}`)}</div>
+        <div>🏴‍☠️ ${esc(C.pirat)}<br><span class="muted">${esc(C.piratQ)}</span></div>
+        <div style="margin-top:8px">🔎 Fallprobe: <b>${esc(C.detektiv)}</b></div>
+        <div style="margin-top:8px">🖍️ Wir unterstreichen <b style="color:${C.color}">${C.colorName}</b>.</div>
+      </div>` : `<button class="kcard closed" data-k="${c}" style="background:${C.color}"><span class="big">${C.nr}. Fall</span><span style="font-size:20px">Tippe zum Aufdecken</span></button>`;
+    }).join('')}</div>
+    <div class="card paper" style="margin-top:18px">
+      <h3>Die bestimmten Artikel in den vier Fällen</h3>
+      <div style="overflow-x:auto"><table class="arttab"><thead><tr><th></th><th>männlich</th><th>weiblich</th><th>sächlich</th><th>Mehrzahl</th></tr></thead><tbody>
+      ${CASE_ORDER.map(c => { const C = CASES[c]; const r = { N: ['der', 'die', 'das', 'die'], G: ['des …s', 'der', 'des …s', 'der'], D: ['dem', 'der', 'dem', 'den …n'], A: ['den', 'die', 'das', 'die'] }[c];
+        return `<tr><th scope="row" style="background:${C.color}">${C.nr}. ${C.name}<br><small>${C.q}</small></th>${r.map(x => `<td style="background:${C.light}">${x}</td>`).join('')}</tr>`; }).join('')}
+      </tbody></table></div>
+      <div class="merke">⚠️ Achtung! Bei manchen Nomen musst du am Wortende Buchstaben hinzufügen: <i>des Kind<u>es</u>, des Detektiv<u>s</u>, den Kinder<u>n</u></i>.</div>
+      <div class="merke">💡 Mit der <b>Fallprobe</b> findest du den Fall: Setze das Nomen in die Beispielsätze ein. In welchen Satz passt es?</div>
+      ${opened.size === 4 ? `<p class="center" style="margin-top:16px"><button class="btn primary" id="done">✅ Alles aufgedeckt – weiter!</button></p>` : ''}
+    </div>`;
+    $$('[data-k]').forEach(b => b.onclick = () => { opened.add(b.dataset.k); SFX.flip(); const C = CASES[b.dataset.k]; render(); Speech.speak(`${C.nr}. Fall, ${C.name}. Die Frage heißt: ${C.q}`); });
+    const d = $('#done'); if (d) d.onclick = () => { roundCoins = 0; const p = me(); if ((p.best.kompass || 0) < 100) { p.coins += 20; roundCoins = 20; save(); } finish('kompass', 4, 4); };
+  };
+  render();
+}
+
+/* ===================== 2) MEMORY ===================== */
+function exMemory() {
+  const cards = shuffle(CASE_ORDER.flatMap(c => { const C = CASES[c]; return [C.name, C.q, C.nr + '. Fall', C.detektiv].map(t => ({ c, t })); }));
+  let open = [], moves = 0, matched = 0, lock = false;
+  const render = () => {
+    APP.innerHTML = exHead('🃏 Fälle-Memory', 'Decke zwei Karten auf. Gehören beide zum selben Fall, darfst du sie behalten. Zu jedem Fall gibt es vier Karten: Name, Frage, Nummer und Beispielsatz.', matched, 16) + `
+    <div class="row spread" style="color:#fff;margin-bottom:10px"><span class="pill">Züge: ${moves}</span><span class="pill">Paare: ${matched / 2} von 8</span></div>
+    <div class="mem">${cards.map((k, i) => {
+      if (k.done) return `<div class="mcard done" style="background:${CASES[k.c].color}">${esc(k.t)}</div>`;
+      if (open.includes(i)) return `<button class="mcard open" data-i="${i}">${esc(k.t)}</button>`;
+      return `<button class="mcard" data-i="${i}" aria-label="verdeckte Karte">🏴‍☠️</button>`;
+    }).join('')}</div>`;
+    $$('.mcard[data-i]').forEach(b => b.onclick = () => flip(+b.dataset.i));
+  };
+  const flip = i => {
+    if (lock || open.includes(i) || cards[i].done) return;
+    open.push(i); SFX.flip(); render();
+    if (open.length === 2) {
+      moves++; lock = true;
+      const [a, b] = open;
+      if (cards[a].c === cards[b].c) {
+        setTimeout(() => { cards[a].done = cards[b].done = true; matched += 2; open = []; lock = false; SFX.ok(); award(true); toast(true, `${rnd(PRAISE)} Beide gehören zum ${caseLabel(cards[a].c)}.`); render();
+          if (matched === 16) setTimeout(() => { const pct = moves <= 14 ? 100 : moves <= 20 ? 80 : moves <= 28 ? 60 : 40; finish('memory', Math.round(pct / 10), 10, `<p>Du hast <b>${moves} Züge</b> gebraucht.</p>`); }, 700);
+        }, 650);
+      } else {
+        setTimeout(() => { open = []; lock = false; miss(); render(); }, 1300);
+      }
+    }
+  };
+  render();
+}
+
+/* ===================== 3) SEERÄUBER-GESCHICHTEN ===================== */
+function exStory(c) {
+  const S = STORIES[c], C = CASES[c];
+  const segs = parseMarked(S.text);
+  const nQ = S.questions.length;
+  let qi = 0, tries = 0, firstOK = 0; const solved = [];
+  // Wörter erzeugen
+  let wi = 0;
+  const textHTML = segs.map(sg => sg.t.split(/(\s+)/).map(tok => {
+    if (!tok.trim()) return tok;
+    return `<span class="w" data-w="${wi++}" data-ch="${sg.c ? sg.id : -1}">${esc(tok)}</span>`;
+  }).join('')).join('');
+  const readText = S.intro + ' ' + plain(S.text);
+  APP.innerHTML = exHead(`${S.icon} Kapitel ${C.nr}: ${esc(S.title)}`, `Lies den Text. Beantworte dann die Fragen: Tippe im Text auf die Antwort. Benutze die Frage „${C.q}“`, 0, nQ) + `
+  <div class="curq" id="curq"></div>
+  <div class="split">
+    <div class="card paper story">${sp(readText)} <span class="intro">${esc(S.intro)}</span><span id="txt">${textHTML}</span></div>
+    <div class="card paper">
+      <div class="row" style="background:${C.light};border-radius:16px;padding:10px 14px;margin-bottom:12px;border:3px solid ${C.color}">
+        <span style="font-size:34px">${S.icon}</span><span>Benutze die Frage<br><b style="font-size:26px">„${C.q}“</b></span>
+      </div>
+      <ol class="qlist" id="ql">${S.questions.map((q, i) => `<li data-q="${i}"><div class="row" style="gap:8px;flex-wrap:nowrap">${sp(q)}<span>${esc(q)}</span></div><span class="ans" id="ans${i}"></span></li>`).join('')}</ol>
+      <div id="storyEnd"></div>
+    </div>
+  </div>`;
+  const words = $$('#txt .w');
+  const markCur = () => { const cq = $('#curq'); if (cq) cq.innerHTML = qi < nQ ? `${sp(S.questions[qi])}<span><small>Frage ${qi + 1} von ${nQ}</small><br><b>${esc(S.questions[qi])}</b></span>` : '<span>✅ Alle Fragen beantwortet! Scrolle nach unten.</span>'; $$('#ql li').forEach(li => li.classList.toggle('cur', +li.dataset.q === qi)); $('.progress i').style.width = Math.round(qi / nQ * 100) + '%'; };
+  markCur();
+  setTimeout(() => { const li = $('#ql li.cur'); if (li && innerWidth > 820) li.scrollIntoView({ block: 'nearest' }); }, 50);
+  $('#txt').onclick = e => {
+    const w = e.target.closest('.w'); if (!w || qi >= nQ) return;
+    const ch = +w.dataset.ch;
+    if (ch === qi) {
+      const first = tries === 0; if (first) firstOK++;
+      award(first); SFX.ok();
+      words.filter(x => +x.dataset.ch === qi).forEach(x => { x.classList.remove('hint'); x.classList.add('u-' + c); });
+      const answer = segs.find(s => s.id === qi).t;
+      $('#ans' + qi).textContent = answer;
+      $(`#ql li[data-q="${qi}"]`).classList.add('solved');
+      toast(true, `${rnd(PRAISE)} „${esc(answer)}“`);
+      qi++; tries = 0; markCur();
+      const li = $('#ql li.cur'); if (li && innerWidth > 820) li.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      if (qi >= nQ) {
+        $('#storyEnd').innerHTML = `<div class="merke" style="border-color:${C.color}">${MERKE[c]} ${sp(MERKE[c])}</div><p class="center"><button class="btn primary" id="fin">Weiter ➜</button></p>`;
+        $('#fin').onclick = () => finish('story' + c, firstOK, nQ, `<div class="merke" style="border-color:${C.color}">${MERKE[c]}</div>`);
+      }
+    } else {
+      tries++; miss(); SFX.bad(); w.classList.remove('shake'); void w.offsetWidth; w.classList.add('shake');
+      if (tries >= 2) {
+        words.filter(x => +x.dataset.ch === qi).forEach(x => x.classList.add('hint'));
+        toast(false, 'Schau mal, die Antwort blinkt. Tippe sie an!');
+      } else toast(false, `${rnd(TRYAGAIN)} Lies die Frage noch einmal: „${esc(S.questions[qi])}“`, 3200);
+    }
+  };
+}
+
+/* ===================== 4) FRAGE-WERKSTATT ===================== */
+function exFrage() {
+  const items = shuffle(CASE_ORDER.flatMap(c => pickN(FRAGEN.filter(f => f.c === c), 2)));
+  let i = 0, step = 1, tries = 0, score = 0; const total = items.length * 2;
+  const render = () => {
+    const it = items[i]; const ch = chunks(it.s)[0].t; const C = CASES[it.c];
+    APP.innerHTML = exHead('❓ Frage-Werkstatt', step === 1 ? 'Stelle selbst die Frage! Welche Frage passt zur markierten Wortgruppe?' : `In welchem Fall steht „${ch}“?`, i, items.length) + `
+    <div class="card paper">
+      <div class="row" style="justify-content:center">${sp(plain(it.s))}<span class="muted">Aufgabe ${i + 1} von ${items.length}</span></div>
+      <div class="bigsent">${sentHTML(it.s, step === 1 ? 'mark' : 'mark u-' + it.c)}</div>
+      ${step === 2 ? `<div class="explain center">✔ <b>${esc(it.q)}</b> – ${esc(ch)} ${sp(it.q + ' ' + ch)}</div>` : ''}
+      <div class="opts">${step === 1
+        ? CASE_ORDER.map(c => `<button class="opt" data-c="${c}">${CASES[c].q}</button>`).join('')
+        : CASE_ORDER.map(c => `<button class="opt case" data-c="${c}" style="background:${CASES[c].color}">${CASES[c].nr}. Fall<br>${CASES[c].name}</button>`).join('')}</div>
+      <div id="next"></div>
+    </div>`;
+    $$('.opt').forEach(b => b.onclick = () => {
+      if ($('#next').innerHTML) return;
+      if (b.dataset.c === it.c) {
+        const first = tries === 0; if (first) score++; award(first); SFX.ok(); b.classList.add('right'); tries = 0;
+        if (step === 1) { toast(true, rnd(PRAISE)); Speech.speak(it.q + ' ' + ch); step = 2; setTimeout(render, 900); }
+        else {
+          toast(true, `${rnd(PRAISE)} ${caseLabel(it.c)}`);
+          $('#next').innerHTML = `<div class="merke" style="border-color:${C.color}">„${esc(C.q)}“ → ${caseLabel(it.c)} → wir unterstreichen <b style="color:${C.color}">${C.colorName}</b>.</div><p class="center"><button class="btn primary" id="nx">Weiter ➜</button></p>`;
+          $('#nx').onclick = () => { i++; step = 1; if (i >= items.length) finish('frage', score, total); else render(); };
+        }
+      } else {
+        tries++; miss(); SFX.bad(); b.classList.add('wrong');
+        toast(false, step === 1 ? 'Setze die Frage vor den Satz. Klingt sie sinnvoll?' : `Tipp: Die Frage war „${C.q}“`, 2800);
+      }
+    });
+  };
+  render();
+}
+
+/* ===================== 5) FALLPROBE-LABOR ===================== */
+function exFallprobe() {
+  const items = pickN(FALLPROBE, 10);
+  let i = 0, tries = 0, score = 0;
+  const probe = (n, c) => { const f = NOUNS_PROBE[n][c]; const pl = NOUNS_PROBE[n].pl;
+    return { N: `${cap(f)} ${pl ? 'warten' : 'wartet'} auf mich.`, A: `Ich sehe ${f}.`, D: `Ich begegne ${f}.`, G: `Die Freude ${f} ist riesig.` }[c]; };
+  const render = () => {
+    const it = items[i];
+    APP.innerHTML = exHead('🔬 Fallprobe-Labor', 'In welchem Fall steht das fett gedruckte Nomen? Mach die Fallprobe: In welchen Beispielsatz passt es?', i, items.length) + `
+    <div class="card paper">
+      <div class="row" style="justify-content:center">${sp(plain(it.s))}<span class="muted">Aufgabe ${i + 1} von ${items.length}</span></div>
+      <div class="bigsent">${sentHTML(it.s)}</div>
+      <div class="opts" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))">${PROBE_ORDER.map(c => `<button class="opt" data-c="${c}" style="text-align:left;font-weight:400"><small style="font-weight:700">${CASES[c].name}-Fall:</small><br>${esc(probe(it.n, c))}</button>`).join('')}</div>
+      <div id="hint"></div><div id="next"></div>
+    </div>`;
+    $$('.opt').forEach(b => b.onclick = () => {
+      if ($('#next').innerHTML) return;
+      if (b.dataset.c === it.c) {
+        const first = tries === 0; if (first) score++; award(first); SFX.ok(); b.classList.add('right');
+        b.style.borderColor = CASES[it.c].color; b.style.background = CASES[it.c].light; tries = 0;
+        $('.bigsent .mark').classList.add('u-' + it.c);
+        toast(true, `${rnd(PRAISE)} ${caseLabel(it.c)}`);
+        $('#next').innerHTML = `<div class="explain">✔ ${esc(probe(it.n, it.c))} → <b style="color:${CASES[it.c].color}">${caseLabel(it.c)}</b><br>Frage: ${esc(it.q)}</div><p class="center"><button class="btn primary" id="nx">Weiter ➜</button></p>`;
+        $('#nx').onclick = () => { i++; if (i >= items.length) finish('fallprobe', score, items.length); else render(); };
+      } else {
+        tries++; miss(); SFX.bad(); b.classList.add('wrong');
+        $('#hint').innerHTML = `<div class="explain">💡 Tipp: Stelle die Frage. <b>${esc(it.q)}</b> ${sp(it.q)}</div>`;
+      }
+    });
+  };
+  render();
+}
+
+/* ===================== 6) ARTIKEL-TABELLE ===================== */
+function exTabelle() {
+  const gens = shuffle(['m', 'f', 'n', 'pl']).slice(0, 3);
+  const nouns = gens.map(g => rnd(TABLE_NOUNS.filter(n => n.g === g)));
+  const ARTS = ['der', 'die', 'das', 'den', 'dem', 'des'];
+  const ENDS = [['', '–'], ['s', 's'], ['es', 'es'], ['n', 'n'], ['en', 'en']];
+  let ti = 0, rowsOK = 0, perfect = 0;
+  const tpl = (n, c) => { const pl = n.g === 'pl';
+    return { N: ['', `${pl ? 'warten' : 'wartet'} auf mich.`], A: ['Ich sehe', '.'], D: ['Ich begegne', '.'], G: ['Die Freude', 'ist riesig.'] }[c]; };
+  const render = () => {
+    const n = nouns[ti]; const st = { checked: false, first: true, val: {} };
+    const rowHTML = c => { const [pre, post] = tpl(n, c); const C = CASES[c];
+      return `<div class="trow" style="border-left-color:${C.color}"><span class="lab" style="color:${C.color}">${C.name}-Fall<br><small class="muted">${C.q}</small></span>
+      <span class="s">${pre ? esc(pre) + ' ' : ''}<span style="white-space:nowrap"><button class="slot" data-c="${c}" data-k="a">?</button> ${esc(n.base)}<button class="slot end" data-c="${c}" data-k="e">?</button></span>${post === '.' ? '.' : ' ' + esc(post)}</span></div>`; };
+    APP.innerHTML = exHead('📋 Artikel-Tabelle', 'Setze den passenden Artikel und die Endung ein. Tippe zuerst auf ein Kästchen und dann unten auf die Lösung. – bedeutet: keine Endung.', ti, nouns.length) + `
+    <div class="card paper">
+      <div class="row spread"><h3>Tabelle ${ti + 1} von ${nouns.length}: <span class="mark">${esc(n.art.N)} ${esc(n.base)}</span> <small class="muted">(${GENDER_LABEL[n.g]})</small></h3></div>
+      <div class="ttab">${PROBE_ORDER.map(rowHTML).join('')}</div>
+      <div class="merke">⚠️ Achtung! Bei manchen Nomen musst du am Wortende Buchstaben hinzufügen.</div>
+      <div class="palette" id="pal"></div>
+      <p class="center"><button class="btn primary" id="chk">✔ Prüfen</button></p>
+    </div>`;
+    let active = null;
+    const setActive = s => { $$('.slot').forEach(x => x.classList.remove('active')); active = s; if (s) s.classList.add('active'); drawPal(); };
+    const drawPal = () => {
+      const pal = $('#pal');
+      if (!active) { pal.innerHTML = '<span style="color:#fff">Tippe auf ein Kästchen mit „?“</span>'; return; }
+      pal.innerHTML = active.dataset.k === 'a' ? ARTS.map(a => `<button data-v="${a}">${a}</button>`).join('') : ENDS.map(([v, l]) => `<button data-v="${v}">${l}</button>`).join('');
+    };
+    $('.ttab').onclick = e => { const s = e.target.closest('.slot'); if (s) setActive(s); };
+    $('#pal').onclick = e => {
+      const b = e.target.closest('button'); if (!b || !active) return;
+      const v = b.dataset.v; active.dataset.v = v; active.textContent = active.dataset.k === 'e' ? (v || '–') : v;
+      active.classList.remove('wrong', 'right'); SFX.flip();
+      const all = $$('.slot'); const nx = all.find(x => x.dataset.v == null);
+      setActive(nx || null);
+    };
+    drawPal(); setActive($('.slot'));
+    $('#chk').onclick = () => {
+      if ($('#chk').dataset.done) { ti++; if (ti >= nouns.length) { const p = me(); finish('tabelle', rowsOK, nouns.length * 4, `<p>📋 Fehlerfreie Tabellen insgesamt: <b>${p.stats.tablesPerfect}</b></p>`); } else render(); return; }
+      const slots = $$('.slot');
+      if (slots.some(s => s.dataset.v == null)) { toast(false, 'Fülle zuerst alle Kästchen aus.'); return; }
+      let allOK = true;
+      PROBE_ORDER.forEach(c => {
+        const a = $(`.slot[data-c="${c}"][data-k="a"]`), e2 = $(`.slot[data-c="${c}"][data-k="e"]`);
+        const aOK = a.dataset.v === n.art[c], eOK = n.end[c].includes(e2.dataset.v);
+        a.classList.toggle('right', aOK); a.classList.toggle('wrong', !aOK);
+        e2.classList.toggle('right', eOK); e2.classList.toggle('wrong', !eOK);
+        if (st.first && aOK && eOK) { rowsOK++; award(true); }
+        if (!(aOK && eOK)) allOK = false;
+      });
+      setActive(null);
+      if (allOK) {
+        if (st.first) { perfect++; const p = me(); p.stats.tablesPerfect++; save(); }
+        SFX.ok(); toast(true, st.first ? 'Alles richtig – fehlerfrei! 🎉' : 'Jetzt stimmt alles!');
+        $('#chk').textContent = 'Weiter ➜'; $('#chk').dataset.done = '1';
+        Speech.speak(PROBE_ORDER.map(c => { const [pre, post] = tpl(n, c); return `${pre} ${(pre ? n.art[c] : cap(n.art[c]))} ${n.base}${n.end[c][0]} ${post}`; }).join(' '));
+      } else {
+        st.first = false; miss(); SFX.bad(); toast(false, 'Die roten Kästchen stimmen noch nicht. Tippe sie an und verbessere.', 3000);
+        setActive($('.slot.wrong'));
+      }
+    };
+  };
+  render();
+}
+
+/* ===================== 7) FARBMARKER ===================== */
+function exMarker() {
+  const items = pickN(MIXED, 6);
+  let i = 0, score = 0, total = 0, pen = 'N';
+  const render = () => {
+    const segs = parseMarked(items[i]); const set = {};
+    APP.innerHTML = exHead('🖍️ Farbmarker-Riff', 'Wähle einen Farbstift und tippe auf eine Wortgruppe. Unterstreiche jede Wortgruppe in der Farbe ihres Falls. Dann prüfe.', i, items.length) + `
+    <div class="card paper">
+      <div class="pens">${CASE_ORDER.map(c => `<button class="pen ${c === pen ? 'sel' : ''}" data-p="${c}" style="background:${CASES[c].color}">${CASES[c].q}<br><small>${CASES[c].nr}. Fall · ${CASES[c].colorName}</small></button>`).join('')}</div>
+      <div class="row" style="justify-content:center">${sp(plain(items[i]))}<span class="muted">Satz ${i + 1} von ${items.length}</span></div>
+      <div class="bigsent" id="ms">${segs.map(s => s.c ? `<button class="chunk" data-id="${s.id}">${esc(s.t)}</button>` : esc(s.t)).join('')}</div>
+      <div id="exp"></div>
+      <p class="center"><button class="btn primary" id="chk">✔ Prüfen</button></p>
+    </div>`;
+    $('.pens').onclick = e => { const b = e.target.closest('.pen'); if (!b) return; pen = b.dataset.p; $$('.pen').forEach(x => x.classList.toggle('sel', x === b)); SFX.flip(); };
+    $('#ms').onclick = e => {
+      const b = e.target.closest('.chunk'); if (!b || $('#chk').dataset.done) return;
+      const id = b.dataset.id; set[id] = set[id] === pen ? null : pen;
+      b.className = 'chunk' + (set[id] ? ' ' + set[id] : ''); SFX.flip();
+    };
+    $('#chk').onclick = () => {
+      if ($('#chk').dataset.done) { i++; if (i >= items.length) finish('marker', score, total); else render(); return; }
+      const cs = segs.filter(s => s.c);
+      if (cs.some(s => !set[s.id])) { toast(false, 'Unterstreiche zuerst alle Wortgruppen.'); return; }
+      let ok = 0;
+      cs.forEach(s => { const b = $(`.chunk[data-id="${s.id}"]`); total++;
+        if (set[s.id] === s.c) { ok++; score++; b.classList.add('ok'); award(true); } else { miss(); b.className = 'chunk x ' + s.c; } });
+      $('#exp').innerHTML = `<div class="explain">${cs.map(s => `<div><span class="u-${s.c}"><b>${esc(s.t)}</b></span> → ${CASES[s.c].q} → ${caseLabel(s.c)}</div>`).join('')}</div>`;
+      if (ok === cs.length) { SFX.ok(); toast(true, rnd(PRAISE)); } else { SFX.bad(); toast(false, `${ok} von ${cs.length} richtig. Rot umrandete Wortgruppen zeigen jetzt die richtige Farbe.`, 3200); }
+      $('#chk').textContent = 'Weiter ➜'; $('#chk').dataset.done = '1';
+    };
+  };
+  render();
+}
+
+/* ===================== 8) PIRATENFUNK (Hören) ===================== */
+function exFunk() {
+  const DEF = ['der', 'die', 'das', 'den', 'dem', 'des'], IND = ['ein', 'eine', 'einen', 'einem', 'einer', 'eines'];
+  const pool = [];
+  MIXED.forEach(s => chunks(s).forEach(ch => { const w = ch.t.split(' '); const art = w[0].toLowerCase(); if (DEF.includes(art) || IND.includes(art)) pool.push({ s, ch, art, rest: w.slice(1).join(' ') }); }));
+  const items = CASE_ORDER.flatMap(c => pickN(pool.filter(p => p.ch.c === c), c === 'G' ? 1 : 3)).slice(0, 10);
+  const its = shuffle(items);
+  let i = 0, step = 1, tries = 0, score = 0;
+  const playIt = btn => Speech.speak(plain(its[i].s), btn);
+  const render = (auto) => {
+    const it = its[i]; const C = CASES[it.ch.c];
+    const arts = DEF.includes(it.art) ? DEF : IND;
+    APP.innerHTML = exHead('📻 Piratenfunk', step === 1 ? 'Ein Funkspruch! Hör genau hin. Welcher Artikel fehlt?' : `Welche Frage passt zu „${it.ch.t}“?`, i, its.length) + `
+    <div class="card paper">
+      <div class="radio">
+        <div class="wave">〰️📡〰️</div>
+        ${step === 3 ? `<div style="color:#fff;font-size:24px;margin:8px 0">${sentHTML(it.s, s => s.id === it.ch.id ? 'mark u-' + it.ch.c : '')}</div>` : `<div style="margin:6px 0">Funkspruch ${i + 1} von ${its.length} – der Satz ist verschlüsselt!</div>`}
+        <button class="btn primary" id="play" style="margin-top:6px">▶ Abhören</button>
+        <div><span class="gapword">${step === 1 ? '___' : `<span style="color:${C.color}">${esc(it.ch.t.split(' ')[0])}</span>`} ${esc(it.rest)}</span></div>
+      </div>
+      ${step === 1 ? `<div class="opts" style="grid-template-columns:repeat(3,minmax(0,1fr))">${arts.map(a => `<button class="opt" data-v="${a}">${a}</button>`).join('')}</div>` : ''}
+      ${step === 2 ? `<div class="opts">${CASE_ORDER.map(c => `<button class="opt" data-v="${c}">${CASES[c].q}</button>`).join('')}</div>` : ''}
+      ${step === 3 ? `<div class="explain center">✔ ${CASES[it.ch.c].q} → <b style="color:${C.color}">${caseLabel(it.ch.c)}</b></div><p class="center"><button class="btn primary" id="nx">Nächster Funkspruch ➜</button></p>` : ''}
+    </div>`;
+    $('#play').onclick = e => playIt(e.currentTarget);
+    if (auto) setTimeout(() => playIt($('#play')), 250);
+    $$('.opt').forEach(b => b.onclick = () => {
+      const right = step === 1 ? b.dataset.v === it.art : b.dataset.v === it.ch.c;
+      if (right) {
+        const first = tries === 0; if (first) score++; award(first); SFX.ok(); b.classList.add('right'); tries = 0;
+        toast(true, rnd(PRAISE)); step++; setTimeout(() => render(false), 700);
+      } else {
+        tries++; miss(); SFX.bad(); b.classList.add('wrong');
+        toast(false, step === 1 ? 'Hör noch einmal genau hin!' : 'Setze die Frage vor den Satz. Passt sie?', 2400);
+        if (step === 1) playIt($('#play'));
+      }
+    });
+    const nx = $('#nx'); if (nx) nx.onclick = () => { i++; step = 1; if (i >= its.length) finish('funk', score, its.length * 2); else render(true); };
+  };
+  render(true);
+}
+
+/* ===================== 9) SCHATZTRUHEN SORTIEREN ===================== */
+function exSort() {
+  const pool = []; MIXED.forEach(s => chunks(s).forEach(ch => pool.push({ s, ch })));
+  const items = shuffle(CASE_ORDER.flatMap(c => pickN(pool.filter(p => p.ch.c === c), 2)));
+  items.forEach((it, k) => { it.k = k; it.first = true; it.done = false; });
+  const cnt = { N: 0, G: 0, D: 0, A: 0 }; let sel = null, score = 0;
+  const render = () => {
+    const left = items.filter(x => !x.done);
+    APP.innerHTML = exHead('💰 Schatztruhen', 'Tippe auf eine Karte und dann auf die passende Schatztruhe. In welchem Fall steht die fett gedruckte Wortgruppe?', items.length - left.length, items.length) + `
+    <div class="chests">${CASE_ORDER.map(c => `<button class="chest" data-c="${c}" style="background:${CASES[c].color}"><span class="e">🧰</span>${CASES[c].q}<small>${CASES[c].nr}. Fall · ${CASES[c].name}</small><span class="cnt">${cnt[c]}</span></button>`).join('')}</div>
+    <div class="card paper"><div class="cards">${left.map(it => `<button class="scard ${sel === it.k ? 'sel' : ''}" data-k="${it.k}">${sentHTML(it.s, s => s.id === it.ch.id ? 'mark' : '')}</button>`).join('')}</div></div>`;
+    $$('.scard').forEach(b => b.onclick = () => { sel = +b.dataset.k; SFX.flip(); const it = items[sel]; Speech.speak(plain(it.s)); render(); });
+    $$('.chest').forEach(b => b.onclick = () => {
+      if (sel == null) { toast(false, 'Tippe zuerst auf eine Karte.'); return; }
+      const it = items[sel];
+      if (b.dataset.c === it.ch.c) {
+        if (it.first) score++; award(it.first); SFX.coin(); it.done = true; cnt[it.ch.c]++; sel = null;
+        toast(true, `${rnd(PRAISE)} „${esc(it.ch.t)}“ → ${CASES[it.ch.c].name}`);
+        render(); $(`.chest[data-c="${it.ch.c}"]`).classList.add('glow');
+        if (items.every(x => x.done)) setTimeout(() => finish('sort', score, items.length), 900);
+      } else {
+        it.first = false; miss(); SFX.bad(); b.classList.add('shake'); setTimeout(() => b.classList.remove('shake'), 400);
+        toast(false, `Frag dich: ${CASE_ORDER.map(c => CASES[c].q).join(' / ')}`, 2800);
+      }
+    });
+  };
+  render();
+}
+
+/* ===================== 10) FEHLERDETEKTIV ===================== */
+function exFehler() {
+  const items = shuffle([...pickN(FEHLER.filter(f => f.ok), 3), ...pickN(FEHLER.filter(f => !f.ok), 5)]);
+  let i = 0, score = 0, step = 1, tries = 0;
+  const render = () => {
+    const it = items[i]; const ch = chunks(it.s)[0].t; const C = CASES[it.c];
+    const correctSent = it.ok ? plain(it.s) : it.s.replace(/\[X:[^\]]+\]/, it.fix);
+    APP.innerHTML = exHead('🕵️ Fehlerdetektiv', step === 1 ? 'Steht die fett gedruckte Wortgruppe im richtigen Fall? Lies den Satz genau.' : 'Wie heißt es richtig?', i, items.length) + `
+    <div class="card paper">
+      <div class="row" style="justify-content:center"><span style="font-size:40px">🔍</span><span class="muted">Fall ${i + 1} von ${items.length}</span></div>
+      <div class="bigsent">${sentHTML(it.s, step === 3 && !it.ok ? 'mark" style="text-decoration:line-through;text-decoration-color:#e03131' : 'mark')}</div>
+      ${step === 1 ? `<div class="opts"><button class="opt" data-v="ok" style="background:#e6fcf5">✔ Richtig</button><button class="opt" data-v="bad" style="background:#fff5f5">✘ Falsch</button></div>` : ''}
+      ${step === 2 ? `<div class="opts">${shuffle(it.opts).map(o => `<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>` : ''}
+      <div id="out"></div>
+    </div>`;
+    const explain = (good, txt) => {
+      step = 3;
+      const html = `<div class="explain" style="border-left:8px solid ${good ? 'var(--ok)' : 'var(--bad)'}">${txt}<br>Frage: <b>${esc(it.q)}</b> → <b style="color:${C.color}">${caseLabel(it.c)}</b><br>✔ ${sentHTML(it.ok ? it.s : it.s.replace(/\[X:[^\]]+\]/, '[X:' + it.fix + ']'), 'mark u-' + it.c)} ${sp(correctSent)}</div><p class="center"><button class="btn primary" id="nx">Weiter ➜</button></p>`;
+      $$('.opt').forEach(o => o.disabled = true);
+      $('#out').innerHTML = html;
+      $('#nx').onclick = () => { i++; step = 1; tries = 0; if (i >= items.length) finish('fehler', score, items.length); else render(); };
+    };
+    $$('.opt[data-v]').forEach(b => b.onclick = () => {
+      const saysOK = b.dataset.v === 'ok';
+      if (saysOK && it.ok) { score++; award(true); SFX.ok(); b.classList.add('right'); toast(true, rnd(PRAISE)); explain(true, 'Richtig erkannt: Der Satz stimmt!'); }
+      else if (!saysOK && !it.ok) { SFX.ok(); b.classList.add('right'); toast(true, 'Gut aufgepasst! Da stimmt etwas nicht.'); step = 2; setTimeout(render, 700); }
+      else { miss(); SFX.bad(); b.classList.add('wrong'); explain(false, it.ok ? 'Hier war alles richtig!' : `Hier steckt ein Fehler: „${esc(ch)}“ ist falsch.`); }
+    });
+    $$('.opt[data-o]').forEach(b => b.onclick = () => {
+      if (b.dataset.o === it.fix) { const first = tries === 0; if (first) score++; award(first); SFX.ok(); b.classList.add('right'); toast(true, rnd(PRAISE)); explain(true, `Fehler gefunden und verbessert: <b>${esc(it.fix)}</b>`); }
+      else { tries++; miss(); SFX.bad(); b.classList.add('wrong'); toast(false, `Stelle die Frage: ${esc(it.q)}`, 2800); }
+    });
+  };
+  render();
+}
+
+/* ===================== 11) KANONEN-BLITZ ===================== */
+function exBlitz() {
+  const ARTS = ['der', 'die', 'das', 'den', 'dem', 'des'];
+  const DUR = 60;
+  const p = me();
+  APP.innerHTML = exHead('💣 Kanonen-Blitz', `Du hast ${DUR} Sekunden Zeit. Welcher Artikel passt in die Lücke? Jede richtige Antwort ist ein Kanonentreffer!`) + `
+  <div class="card paper center"><div style="font-size:80px">💣</div><p style="font-size:22px">Dein Rekord: <b>${p.stats.blitzBest}</b> Treffer</p><button class="btn primary" id="go" style="font-size:24px">🔥 Los geht's!</button></div>`;
+  $('#go').onclick = start;
+  function gen() {
+    const t = rnd(BLITZ_TEMPLATES), n = rnd(BLITZ_NOUNS); const [art, noun] = n.f[t.c];
+    const sent = (n.g === 'pl' ? t.pl : t.sg);
+    return { sent, art, noun, c: t.c, startCap: sent.startsWith('{X}') };
+  }
+  function start() {
+    let score = 0, wrong = 0, left = DUR, cur = gen(), lockUntil = 0;
+    const t0 = Date.now();
+    const draw = () => {
+      const [a, b] = cur.sent.split('{X}');
+      APP.innerHTML = topHTML() + `<div class="ex-head"><h2>💣 Kanonen-Blitz</h2><span class="pill">🎯 ${score}</span><span class="pill" id="sec">⏱️ ${Math.ceil(left)}</span></div>
+      <div class="card paper">
+        <div class="timer"><i id="tb" style="width:${left / DUR * 100}%"></i></div>
+        <div class="bigsent" style="font-size:clamp(26px,4.4vw,38px)">${esc(a)}<span class="slot" style="min-width:90px">___</span> ${esc(cur.noun)}${esc(b)}</div>
+        <div class="opts" style="grid-template-columns:repeat(3,minmax(0,1fr))">${ARTS.map(x => `<button class="opt" data-v="${x}" style="font-size:26px">${cur.startCap ? cap(x) : x}</button>`).join('')}</div>
+      </div>`;
+      $$('.opt').forEach(b => b.onclick = () => {
+        if (Date.now() < lockUntil) return;
+        if (b.dataset.v === cur.art) { score++; award(true); SFX.coin(); cur = gen(); draw(); }
+        else { wrong++; miss(); SFX.bad(); b.classList.add('wrong'); lockUntil = Date.now() + 900;
+          const r = $$('.opt').find(o => o.dataset.v === cur.art); r.classList.add('right');
+          setTimeout(() => { cur = gen(); if (left > 0) draw(); }, 900); }
+      });
+    };
+    draw();
+    const iv = setInterval(() => {
+      left = Math.max(0, DUR - (Date.now() - t0) / 1000);
+      const tb = $('#tb'), s = $('#sec'); if (tb) tb.style.width = (left / DUR * 100) + '%'; if (s) s.textContent = '⏱️ ' + Math.ceil(left);
+      if (left <= 0) {
+        clearInterval(iv); cleanup = null;
+        const rec = score > p.stats.blitzBest; if (rec) p.stats.blitzBest = score; save();
+        finish('blitz', Math.min(score, 20), 20, `<p style="font-size:22px">🎯 <b>${score} Treffer</b>, ${wrong} daneben${rec ? ' – neuer Rekord! 🏆' : ` · Rekord: ${p.stats.blitzBest}`}</p>`);
+      }
+    }, 200);
+    cleanup = () => clearInterval(iv);
+  }
+}
+
+/* ===================== LEHRKRAFT-BEREICH ===================== */
+function screenTeacherGate() {
+  const a = 6 + Math.floor(Math.random() * 4), b = 6 + Math.floor(Math.random() * 4);
+  APP.innerHTML = `<div class="card paper" style="max-width:520px;margin:40px auto">
+    <h2>🔒 Bereich für Lehrkräfte</h2><p>Bitte löse die Aufgabe:</p>
+    <form id="gf" class="row"><label for="ga" style="font-size:26px;font-weight:700">${a} · ${b} =</label><input type="number" id="ga" inputmode="numeric" style="max-width:140px"><button class="btn primary">Öffnen</button></form>
+    <p><button class="btn small ghost" id="back">⬅ Zurück</button></p></div>`;
+  $('#gf').onsubmit = e => { e.preventDefault(); if (+$('#ga').value === a * b) go(screenTeacher); else { toast(false, 'Leider falsch.'); } };
+  $('#back').onclick = () => go(screenProfiles);
+  $('#ga').focus();
+}
+function defaultUrl() {
+  if (DB.settings.qrUrl) return DB.settings.qrUrl;
+  if (/^https?:/.test(location.protocol) && !/claude\.ai|claudeusercontent|localhost|127\.0\.0\.1/.test(location.host)) return location.origin + location.pathname;
+  return 'https://kruse97.github.io/vier-faelle/';
+}
+function qrCanvas(text, scale = 10, margin = 4) {
+  const qr = qrcode(0, 'M'); qr.addData(unescape(encodeURIComponent(text))); qr.make();
+  const n = qr.getModuleCount(), size = (n + margin * 2) * scale;
+  const cv = document.createElement('canvas'); cv.width = cv.height = size;
+  const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, size, size); ctx.fillStyle = '#000';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) ctx.fillRect((c + margin) * scale, (r + margin) * scale, scale, scale);
+  return cv;
+}
+function posterCanvas(url) {
+  const q = qrCanvas(url, 14, 3);
+  const W = 1240, H = 1754; const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+  x.fillStyle = '#0b5d8c'; x.fillRect(0, 0, W, 300);
+  x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = 'bold 92px "Baloo 2", Andika, sans-serif'; x.fillText('Die vier Fälle', W / 2, 150);
+  x.font = '46px Andika, sans-serif'; x.fillText('Unterwegs mit den Junior-Seeräubern', W / 2, 232);
+  const qs = 860; x.imageSmoothingEnabled = false; x.drawImage(q, (W - qs) / 2, 380, qs, qs);
+  x.fillStyle = '#2b2118'; x.font = 'bold 60px Andika, sans-serif'; x.fillText('📱 Scanne mich mit dem Tablet!', W / 2, 1360);
+  x.font = '34px Andika, sans-serif'; x.fillText(url.length > 60 ? url.slice(0, 57) + '…' : url, W / 2, 1430);
+  const cols = ['#1e9e57', '#ec7f00', '#8b3fc9', '#1f95e0'], qsT = ['Wer oder was?', 'Wessen?', 'Wem?', 'Wen oder was?'];
+  cols.forEach((c, i) => { x.fillStyle = c; x.fillRect(80 + i * 275, 1520, 255, 130); x.fillStyle = '#fff'; x.font = 'bold 36px Andika, sans-serif'; x.fillText(qsT[i], 80 + i * 275 + 127, 1600); });
+  return cv;
+}
+function download(name, dataUrl) {
+  try { const a = document.createElement('a'); a.href = dataUrl; a.download = name; document.body.appendChild(a); a.click(); a.remove(); } catch (e) {}
+}
+function screenTeacher() {
+  const voiceOpts = () => `<option value="">Automatisch (natürlichste Stimme)</option>` + Speech.voices.map(v => `<option value="${esc(v.voiceURI)}" ${DB.settings.voiceURI === v.voiceURI ? 'selected' : ''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('');
+  APP.innerHTML = `
+  <div class="ex-head"><h2>🔒 Bereich für Lehrkräfte</h2><button class="btn small" id="back">⬅ Zurück</button></div>
+  <div class="tgrid">
+    <div class="card paper">
+      <h3>📱 QR-Code für die Kinder</h3>
+      <label for="url"><b>Adresse der App</b> (deine GitHub-Pages-Adresse)</label>
+      <input type="url" id="url" placeholder="https://deinname.github.io/vier-faelle/" value="${esc(defaultUrl())}">
+      <div class="row" style="margin-top:10px"><button class="btn blue small" id="mk">QR-Code erzeugen</button></div>
+      <div id="qrout" style="margin-top:12px"></div>
+    </div>
+    <div class="card paper">
+      <h3>🔊 Vorlese-Stimme</h3>
+      <p class="muted">Die App wählt automatisch die natürlichste deutsche Stimme des Geräts. Besonders natürlich klingen „Microsoft Katja/Seraphina Online (Natural)“ in Edge, „Google Deutsch“ in Chrome und auf dem iPad „Anna (Premium/Erweitert)“ – diese kann man unter <i>Einstellungen › Bedienungshilfen › Gesprochene Inhalte › Stimmen › Deutsch</i> kostenlos laden.</p>
+      <label for="vs"><b>Stimme</b></label><select id="vs">${voiceOpts()}</select>
+      <label for="rt" style="display:block;margin-top:10px"><b>Tempo:</b> <span id="rtv">${DB.settings.rate}</span></label>
+      <input type="range" id="rt" min="0.7" max="1.15" step="0.05" value="${DB.settings.rate}" style="width:100%">
+      <p><button class="btn small primary" id="tst">▶ Stimme testen</button> <span class="muted" id="vinfo"></span></p>
+    </div>
+    <div class="card paper" style="grid-column:1/-1">
+      <h3>👥 Seeräuber:innen auf diesem Gerät</h3>
+      <p class="muted">Der Fortschritt wird nur auf dem jeweiligen Gerät (im Browser) gespeichert.</p>
+      <div style="overflow-x:auto"><table class="list"><thead><tr><th>Name</th><th>🪙</th><th>🏅</th><th>Inseln ✅</th><th></th></tr></thead><tbody>
+      ${DB.profiles.map(p => `<tr><td>${avatarHTML(p.av, 34)} ${esc(p.name)}</td><td>${p.coins}</td><td>${Object.keys(p.badges).length}</td><td>${ISLANDS.filter(i => (p.best[i.id] || 0) >= i.pass).length}/${ISLANDS.length}</td><td><button class="btn small ghost" data-del="${esc(p.id)}">🗑️ Löschen</button></td></tr>`).join('') || '<tr><td colspan="5">Noch keine Profile.</td></tr>'}
+      </tbody></table></div>
+      <div id="delq"></div>
+    </div>
+  </div>`;
+  $('#back').onclick = () => go(screenProfiles);
+  const vinfo = () => { $('#vinfo').textContent = Speech.voice ? 'Aktiv: ' + Speech.voice.name : (Speech.ok ? 'Keine deutsche Stimme gefunden.' : 'Vorlesen wird nicht unterstützt.'); };
+  vinfo();
+  onVoicesChanged = () => { const s = $('#vs'); if (s) { s.innerHTML = voiceOpts(); vinfo(); } };
+  cleanup = () => { onVoicesChanged = null; };
+  $('#vs').onchange = e => { DB.settings.voiceURI = e.target.value; save(); Speech.choose(); vinfo(); };
+  $('#rt').oninput = e => { DB.settings.rate = +e.target.value; $('#rtv').textContent = e.target.value; save(); };
+  $('#tst').onclick = e => Speech.speak('Ahoi! Ich bin die Vorlese-Stimme. Wem schenkt Lola eine Muschel? Der Meerjungfrau. Das ist der dritte Fall, der Dativ.', e.currentTarget);
+  $$('[data-del]').forEach(b => b.onclick = () => {
+    const p = DB.profiles.find(x => x.id === b.dataset.del);
+    $('#delq').innerHTML = `<div class="explain">Profil „${esc(p.name)}“ wirklich löschen? Der Fortschritt geht verloren. <button class="btn small" id="dy" style="background:#ffe3e3">Ja, löschen</button> <button class="btn small" id="dn">Abbrechen</button></div>`;
+    $('#dy').onclick = () => { DB.profiles = DB.profiles.filter(x => x.id !== p.id); if (DB.current === p.id) DB.current = null; save(); go(screenTeacher); };
+    $('#dn').onclick = () => $('#delq').innerHTML = '';
+  });
+  const makeQR = () => {
+    const url = $('#url').value.trim();
+    if (!/^https?:\/\/\S+\.\S+/.test(url)) { $('#qrout').innerHTML = '<div class="explain">Bitte trage die vollständige Adresse ein, z. B. <b>https://deinname.github.io/vier-faelle/</b></div>'; return; }
+    DB.settings.qrUrl = url; save();
+    const png = qrCanvas(url, 12).toDataURL('image/png');
+    const poster = posterCanvas(url).toDataURL('image/png');
+    $('#qrout').innerHTML = `<div class="qrbox"><img src="${png}" alt="QR-Code zur App"><small style="word-break:break-all">${esc(url)}</small>
+      <div class="row" style="justify-content:center"><button class="btn small primary" id="dlq">⬇ QR-Code (PNG)</button><button class="btn small primary" id="dlp">⬇ Plakat A4 (PNG)</button><button class="btn small blue" id="prt">🖨️ Kärtchen drucken (8 pro Seite)</button></div>
+      <small class="muted">Falls der Download nicht startet: Bild lange antippen bzw. mit Rechtsklick speichern.</small></div>`;
+    $('#dlq').onclick = () => download('qr-code-vier-faelle.png', png);
+    $('#dlp').onclick = () => download('plakat-vier-faelle.png', poster);
+    $('#prt').onclick = () => {
+      $('#printArea').innerHTML = `<div class="psheet">${Array.from({ length: 8 }, () => `<div class="pcard"><h3>🏴‍☠️ Die vier Fälle</h3><img src="${png}" alt=""><p><b>Scanne mich mit dem Tablet!</b></p><p>Name: ______________________</p></div>`).join('')}</div>`;
+      try { window.print(); } catch (e) { toast(false, 'Drucken ist hier nicht möglich – bitte das Plakat herunterladen.'); }
+    };
+  };
+  $('#mk').onclick = makeQR;
+  if ($('#url').value) makeQR();
+}
+
+/* ===================== START ===================== */
+Speech.init();
+if (me()) screenMap(); else screenProfiles();
+}
+
+</script>
+</body>
+</html>
